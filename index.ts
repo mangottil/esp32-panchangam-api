@@ -78,6 +78,21 @@ const rashiNakshatrasMap: { [key: number]: string[] } = {
     11: ["പൂരൂരുട്ടാതി", "ഉത്തൃട്ടാതി", "രേവതി"]
 };
 
+const rashiStarsWithPadaMap: { [key: number]: string } = {
+    0: "അശ്വതി, ഭരണി, കാർത്തിക ഒന്നാം പാദം",
+    1: "കാർത്തിക രണ്ടാം പാദം മുതൽ, രോഹിണി, മകയിരം ആദ്യ രണ്ട് പാദം",
+    2: "മകയിരം മൂന്നാം പാദം മുതൽ, തിരുവാതിര, പുണർതം മൂന്നാം പാദം വരെ",
+    3: "പുണർതം നാലാം പാദം, പൂയം, ആയില്യം",
+    4: "മകം, പൂരം, ഉത്രം ഒന്നാം പാദം",
+    5: "ഉത്രം രണ്ടാം പാദം മുതൽ, അത്തം, ചിത്തിര രണ്ടാം പാദം വരെ",
+    6: "ചിത്തിര മൂന്നാം പാദം മുതൽ, ചോതി, വിശാഖം മൂന്നാം പാദം വരെ",
+    7: "വിശാഖം നാലാം പാദം, അനിഴം, തൃക്കേട്ട",
+    8: "മൂലം, പൂരാടം, ഉത്രാടം ഒന്നാം പാദം",
+    9: "ഉത്രാടം രണ്ടാം പാദം മുതൽ, തിരുവോണം, അവിട്ടം രണ്ടാം പാദം വരെ",
+    10: "അവിട്ടം മൂന്നാം പാദം മുതൽ, ചതയം, പൂരൂരുട്ടാതി മൂന്നാം പാദം വരെ",
+    11: "പൂരൂരുട്ടാതി നാലാം പാദം, ഉത്തൃട്ടാതി, രേവതി"
+};
+
 const nakshatraLordMap: { [key: number]: string } = {
     0: "കേതു", 1: "ശുക്രൻ", 2: "സൂര്യൻ", 3: "ചന്ദ്രൻ", 4: "ചൊവ്വ", 5: "രാഹു",
     6: "വ്യാഴം", 7: "ശനി", 8: "ബുധൻ", 9: "കേതു", 10: "ശുക്രൻ", 11: "സൂര്യൻ",
@@ -843,31 +858,39 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             // G. ചന്ദ്രരാശി & കൂറുമാറ്റ സമയം & രാശ്യാധിപൻ
             const moonRashiIdx = Math.floor(moonLon / 30.0) % 12;
             const moonRashiName = rashiListMal[moonRashiIdx];
+            const moonRashiStars = rashiStarsWithPadaMap[moonRashiIdx] || "";
             const rLordName = rashiLordMap[moonRashiIdx] || "";
             if (rLordName) {
                 rashiLordText = `ഇന്നത്തെ രാശ്യാധിപൻ, ${rLordName}, ആണ്.`;
             }
             const nextRashiIdx = (moonRashiIdx + 1) % 12;
+            const nextRashiName = rashiListMal[nextRashiIdx];
+            const nextRashiStars = rashiStarsWithPadaMap[nextRashiIdx] || "";
             const rashiEndMs = findCrossingMs(nasaData.moonSeries, refMs, (nextRashiIdx * 30.0) % 360, 'forward');
 
             if (rashiEndMs >= dayStartUtcMs && rashiEndMs <= dayEndUtcMs) {
                 const rEndFmt = formatExactTimeIst(rashiEndMs);
-                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiName}, ${rEndFmt.timeText}, വരെ ആണ്. തുടർന്ന്, ${rashiListMal[nextRashiIdx]} രാശിയിലേക്ക്, മാറുന്നു.`;
+                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiStars}, എന്ന ${moonRashiName}ക്കൂർ, ${rEndFmt.timeText}, വരെ ആണ്. തുടർന്ന്, ${nextRashiStars}, എന്ന ${nextRashiName}ക്കൂറിലേക്ക്, മാറുന്നു.`;
             } else {
-                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiName}, ആണ്.`;
+                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiStars}, എന്ന ${moonRashiName}ക്കൂർ, ആണ്.`;
             }
 
             // H. ചന്ദ്രബലവും ചന്ദ്രാഷ്ടമ നക്ഷത്രങ്ങളും (<= 74 Bytes per chunk)
-            const r4Name = rashiListMal[(moonRashiIdx + 3) % 12];
+            const r4Idx = (moonRashiIdx + 3) % 12;
+            const r4Name = rashiListMal[r4Idx];
+            const r4Stars = rashiStarsWithPadaMap[r4Idx] || "";
             const r8Idx = (moonRashiIdx + 7) % 12;
             const r8Name = rashiListMal[r8Idx];
-            const r12Name = rashiListMal[(moonRashiIdx + 11) % 12];
+            const r8Stars = rashiStarsWithPadaMap[r8Idx] || "";
+            const r12Idx = (moonRashiIdx + 11) % 12;
+            const r12Name = rashiListMal[r12Idx];
+            const r12Stars = rashiStarsWithPadaMap[r12Idx] || "";
             const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
 
             chandrabalamText = [
-                `ചന്ദ്രബല പ്രകാരം, നാലാം കൂറായ, ${r4Name}, പന്ത്രണ്ടാം കൂറായ, ${r12Name}, ശ്രദ്ധിക്കുക.`,
+                `ചന്ദ്രബല പ്രകാരം, നാലാം കൂറായ, ${r4Stars}, എന്ന ${r4Name}ക്കൂറും, പന്ത്രണ്ടാം കൂറായ, ${r12Stars}, എന്ന ${r12Name}ക്കൂറും, ശ്രദ്ധിക്കുക.`,
                 `ഇവർ, യാത്രകളിലും, സാമ്പത്തിക, ഇടപാടുകളിലും, ജാഗ്രത പാലിക്കുക.`,
-                `അഷ്ടമക്കൂറായ, ${r8Name} രാശിക്കാർ, തിടുക്കത്തിലുള്ള, തീരുമാനങ്ങൾ, ഒഴിവാക്കുക.`,
+                `അഷ്ടമക്കൂറായ, ${r8Stars}, എന്ന ${r8Name} കൂറുകാർ, തിടുക്കത്തിലുള്ള, തീരുമാനങ്ങൾ, ഒഴിവാക്കുക.`,
                 `പ്രത്യേകിച്ച്, ${ashtamaStars}, നക്ഷത്രക്കാർക്ക്, ഇന്ന് ചന്ദ്രാഷ്ടമം, ആണ്.`,
                 `ബാക്കിയുള്ള, എല്ലാ കൂറുകാർക്കും, ഇന്ന് ചന്ദ്രബലം, അനുകൂലമാണ്.`
             ].join(" ");
