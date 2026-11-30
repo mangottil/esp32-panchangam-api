@@ -8,14 +8,14 @@ const nakshatraMap: { [key: string]: string } = {
     "Ashwini": "അശ്വതി", "Bharani": "ഭരണി", "Krittika": "കാർത്തിക", "Kritika": "കാർത്തിക",
     "Rohini": "രോഹിണി", "Mrigashirsha": "മകയിരം", "Ardra": "തിരുവാതിര",
     "Punarvasu": "പുണർതം", "Pushya": "പൂയം", "Ashlesha": "ആയില്യം",
-    "Magha": "മകം", "Purva Phalguni": "പൂരം", "Poorva Phalguni": "പൂരം", 
+    "Magha": "മകം", "Purva Phalguni": "പൂരം", "Poorva Phalguni": "പൂരം",
     "Uttara Phalguni": "ഉത്രം", "Hasta": "അത്തം", "Chitra": "ചിത്തിര",
     "Swati": "ചോതി", "Vishakha": "വിശാഖം", "Anuradha": "അനിഴം",
     "Jyeshtha": "തൃക്കേട്ട", "Mula": "മൂലം", "Moola": "മൂലം",
-    "Purva Ashadha": "പൂരാടം", "Poorva Ashadha": "പൂരാടം", 
+    "Purva Ashadha": "പൂരാടം", "Poorva Ashadha": "പൂരാടം",
     "Uttara Ashadha": "ഉത്രാടം", "Shravana": "തിരുവോണം", "Dhanishta": "അവിട്ടം",
-    "Shatabhisha": "ചതയം", "Purva Bhadrapada": "പൂരൂരുട്ടാതി", 
-    "Poorva Bhadrapada": "പൂരൂരുട്ടാതി", "Uttara Bhadrapada": "ഉത്തൃട്ടാതി", 
+    "Shatabhisha": "ചതയം", "Purva Bhadrapada": "പൂരൂരുട്ടാതി",
+    "Poorva Bhadrapada": "പൂരൂരുട്ടാതി", "Uttara Bhadrapada": "ഉത്തൃട്ടാതി",
     "Revati": "രേവതി"
 };
 
@@ -40,7 +40,7 @@ const tithiListMal = [
     "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "പൗർണ്ണമി",
-    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
+    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർദ്ദശി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "അമാവാസി"
 ];
@@ -171,16 +171,25 @@ const numToMal: { [key: number]: string } = {
 };
 
 function numberToMalayalam(n: number): string {
-    if (numToMal[n]) return numToMal[n];
-    if (n > 20 && n < 100) {
-        const tens = Math.floor(n / 10) * 10;
-        const units = n % 10;
-        return `${numToMal[tens]}ത്തി ${numToMal[units]}`;
+    const val = Math.max(0, Math.floor(Number(n) || 0));
+    if (numToMal[val]) return numToMal[val];
+    if (val > 20 && val < 100) {
+        const tens = Math.floor(val / 10) * 10;
+        const units = val % 10;
+        return units === 0 ? numToMal[tens] : `${numToMal[tens]}ത്തി ${numToMal[units]}`;
     }
-    return String(n);
+    return String(val);
 }
 
-// സമയവിഭജന നിയമം (00:00-01:00 അർദ്ധരാത്രി, 01:01-05:59 പുലർച്ചെ, 06:00-07:00 അതിരാവിലെ, 07:01-11:59 രാവിലെ, 12:00-15:00 ഉച്ചയ്ക്ക്, 15:01-17:59 വൈകുന്നേരം, 18:00-18:59 സന്ധ്യയ്ക്ക്, 19:00-23:59 രാത്രി)
+// സമയവിഭജന നിയമം:
+// 00:00 - 01:00 -> അർദ്ധരാത്രി
+// 01:01 - 05:59 -> പുലർച്ചെ
+// 06:00 - 07:00 -> അതിരാവിലെ
+// 07:01 - 11:59 -> രാവിലെ
+// 12:00 - 15:00 -> ഉച്ചയ്ക്ക്
+// 15:01 - 17:59 -> വൈകുന്നേരം
+// 18:00 - 18:59 -> സന്ധ്യയ്ക്ക്
+// 19:00 - 23:59 -> രാത്രി
 function getMalayalamPeriod(h: number, m: number): string {
     const mins = h * 60 + m;
     if (mins <= 60) return "അർദ്ധരാത്രി ";
@@ -209,14 +218,30 @@ function getRelativeDayPrefix(utcMs: number, targetYear: number, targetMonth: nu
     return "ഇന്ന് ";
 }
 
+function parseLooseTimeParts(timeStr: string): { h: number; m: number } | null {
+    if (!timeStr) return null;
+    const cleaned = timeStr.trim();
+    const ampmMatch = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|am|pm)?$/);
+    if (!ampmMatch) {
+        const parts = cleaned.split(':').map(Number);
+        if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+        return { h: parts[0], m: parts[1] };
+    }
+    let h = parseInt(ampmMatch[1], 10);
+    const m = parseInt(ampmMatch[2], 10);
+    const mer = (ampmMatch[3] || "").toUpperCase();
+    if (mer === "PM" && h < 12) h += 12;
+    if (mer === "AM" && h === 12) h = 0;
+    return { h, m };
+}
+
 // സൂര്യോദയത്തിന് ഏത് സമയത്തായാലും "രാവിലെ" എന്ന് മാത്രം; സൂര്യാസ്തമയത്തിന് ഏത് സമയത്തായാലും "സന്ധ്യയ്ക്ക്" എന്ന് മാത്രം
 function formatSunTimeSpoken(timeStr: string, kind: 'sunrise' | 'sunset' = 'sunrise'): string {
     if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
-    const parts = timeStr.split(':').map(Number);
-    if (parts.length < 2) return timeStr;
+    const parsed = parseLooseTimeParts(timeStr);
+    if (!parsed) return timeStr;
 
-    const h = parts[0];
-    const m = parts[1];
+    const { h, m } = parsed;
     let h12 = h % 12;
     if (h12 === 0) h12 = 12;
     const hWord = numberToMalayalam(h12);
@@ -231,12 +256,10 @@ function formatSunTimeSpoken(timeStr: string, kind: 'sunrise' | 'sunset' = 'sunr
 
 function formatTimeSpoken(timeStr: string): string {
     if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
-    const parts = timeStr.split(':').map(Number);
-    if (parts.length < 2) return timeStr;
+    const parsed = parseLooseTimeParts(timeStr);
+    if (!parsed) return timeStr;
 
-    const h = parts[0];
-    const m = parts[1];
-
+    const { h, m } = parsed;
     const period = getMalayalamPeriod(h, m);
 
     let h12 = h % 12;
@@ -313,9 +336,9 @@ function formatUdayalparamNazhika(sunriseUtcMs: number, endUtcMs: number): strin
 }
 
 function timeToMins(t: string): number {
-    if (!t) return 0;
-    const parts = t.split(':').map(Number);
-    return (parts[0] * 60) + parts[1];
+    const parsed = parseLooseTimeParts(t);
+    if (!parsed) return 0;
+    return (parsed.h * 60) + parsed.m;
 }
 
 function minsToTime(m: number): string {
@@ -410,8 +433,49 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     return parts.join(" ");
 }
 
+function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandrabalamText: string; tarabalamText: string } {
+    const r4Idx = (moonRashiIdx + 3) % 12;
+    const r4Name = rashiListMal[r4Idx];
+    const r4Stars = rashiStarsWithPadaMap[r4Idx] || "";
+    const r8Idx = (moonRashiIdx + 7) % 12;
+    const r8Name = rashiListMal[r8Idx];
+    const r8Stars = rashiStarsWithPadaMap[r8Idx] || "";
+    const r12Idx = (moonRashiIdx + 11) % 12;
+    const r12Name = rashiListMal[r12Idx];
+    const r12Stars = rashiStarsWithPadaMap[r12Idx] || "";
+    const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
+
+    const chandrabalamText = [
+        `ചന്ദ്രബല പ്രകാരം, നാലാം കൂറായ, ${r4Stars}, എന്ന ${r4Name}ക്കൂറും, പന്ത്രണ്ടാം കൂറായ, ${r12Stars}, എന്ന ${r12Name}ക്കൂറും, ശ്രദ്ധിക്കുക.`,
+        `ഇവർ, യാത്രകളിലും, സാമ്പത്തിക, ഇടപാടുകളിലും, ജാഗ്രത പാലിക്കുക.`,
+        `അഷ്ടമക്കൂറായ, ${r8Stars}, എന്ന ${r8Name} കൂറുകാർ, തിടുക്കത്തിലുള്ള, തീരുമാനങ്ങൾ, ഒഴിവാക്കുക.`,
+        `പ്രത്യേകിച്ച്, ${ashtamaStars}, നക്ഷത്രക്കാർക്ക്, ഇന്ന് ചന്ദ്രാഷ്ടമം, ആണ്.`,
+        `ബാക്കിയുള്ള, എല്ലാ കൂറുകാർക്കും, ഇന്ന് ചന്ദ്രബലം, അനുകൂലമാണ്.`
+    ].join(" ");
+
+    const cautionStars: string[] = [];
+    for (let k = 0; k < 27; k++) {
+        const tara = (((nakIdx - k + 27) % 27) % 9) + 1;
+        if (tara === 3 || tara === 5 || tara === 7) {
+            cautionStars.push(nakshatraListMal[k]);
+        }
+    }
+    const tGroup1 = cautionStars.slice(0, 3).join(", ");
+    const tGroup2 = cautionStars.slice(3, 6).join(", ");
+    const tGroup3 = cautionStars.slice(6).join(", ");
+
+    const tarabalamText = [
+        `താരാബല പ്രകാരം, ${tGroup1}, നക്ഷത്രക്കാർ, ശ്രദ്ധിക്കുക.`,
+        `കൂടാതെ, ${tGroup2}, നക്ഷത്രക്കാരും, ശ്രദ്ധിക്കുക.`,
+        `അതുപോലെ, ${tGroup3}, നക്ഷത്രക്കാർക്കും, ജാഗ്രത വേണം.`,
+        `ബാക്കിയുള്ള, എല്ലാ നക്ഷത്രക്കാർക്കും, ഇന്ന് താരാബലം, അനുകൂലമാണ്.`
+    ].join(" ");
+
+    return { chandrabalamText, tarabalamText };
+}
+
 // ==========================================
-// NASA JPL HORIZONS ASTRONOMY ENGINE (THIRUKANITHA & MULTI-PLANET DATABASE)
+// NASA JPL HORIZONS ASTRONOMY ENGINE (PATTARUPARAMBU / VATTATHANI, TIRUR)
 // ==========================================
 
 interface EphemPoint {
@@ -431,6 +495,19 @@ interface PlanetDatabaseEntry {
     nameMal: string;
     series: EphemPoint[];
     riseSetEvents: RiseSetEvent[];
+}
+
+interface FreeAstroCollectedData {
+    sunrise: string;
+    sunset: string;
+    rahuStart: string;
+    rahuEnd: string;
+    nakshatraMal: string;
+    tithiMal: string;
+    weekdayNum: number;
+    sunSignId?: number;
+    sunDegree?: number;
+    moonSignId?: number;
 }
 
 const monthAbbrToNum: { [key: string]: number } = {
@@ -473,8 +550,7 @@ function parseDmsToDeg(dmsStr: string): number | undefined {
     return sign * (Math.abs(deg) + (min / 60.0) + (sec / 3600.0));
 }
 
-// NASA Horizons Observer Ephemeris (QUANTITIES='1,4,20,31' അല്ലെങ്കിൽ '31') ഒറ്റ വരിയിൽ നിന്ന് RA/DEC, r/s, delta, ObsEcLon എന്നിവ വേർതിരിച്ചെടുക്കുന്നു
-function parseHorizonsCombined(resultText: string): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
+function parseHorizonsFlexible(resultText: string): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
     const soeIdx = resultText.indexOf("$$SOE");
     const eoeIdx = resultText.indexOf("$$EOE");
     if (soeIdx === -1 || eoeIdx === -1) return { points: [], riseSetEvents: [] };
@@ -487,7 +563,7 @@ function parseHorizonsCombined(resultText: string): { points: EphemPoint[]; rise
         const line = rawLine.trim();
         if (!line) continue;
 
-        const dtMatch = line.match(/^(\d{4})-([A-Za-z]{3})-(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?\s+([ *CNA])([ mrstReT])?/);
+        const dtMatch = line.match(/^(\d{4})-([A-Za-z]{3})-(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?(?:\s+([ *CNA])([ mrstReT])?)?/);
         if (!dtMatch) continue;
 
         const yr = parseInt(dtMatch[1], 10);
@@ -504,25 +580,29 @@ function parseHorizonsCombined(resultText: string): { points: EphemPoint[]; rise
             riseSetEvents.push({ utcMs, type: markerCode });
         }
 
-        const restAfterTime = line.slice(dtMatch[0].length).trim();
-        const combinedMatch = restAfterTime.match(
-            /^\d{2}\s+\d{2}\s+\d{2}\.\d+\s+([+-]\d{2}\s+\d{2}\s+\d{2}\.\d+)\s+[+-]?\d+\.\d+\s+[+-]?\d+\.\d+\s+(\d+\.\d+)\s+[+-]?\d+\.\d+\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)/
-        );
+        const tail = line.slice(dtMatch[0].length).trim();
+        const decMatch = tail.match(/([+-]\d{1,2}\s+\d{2}\s+\d{2}(?:\.\d+)?)/);
+        const decDeg = decMatch ? parseDmsToDeg(decMatch[1]) : undefined;
 
+        const numericTokens = tail.match(/[+-]?\d+\.\d+/g) || [];
         let tropLon: number | undefined;
-        let decDeg: number | undefined;
         let rangeAu: number | undefined;
 
-        if (combinedMatch) {
-            decDeg = parseDmsToDeg(combinedMatch[1]);
-            rangeAu = parseFloat(combinedMatch[2]);
-            tropLon = parseFloat(combinedMatch[3]);
-        } else {
-            const simpleMatch = restAfterTime.match(/^([+-]?\d+\.\d+)(?:\s+([+-]?\d+\.\d+))?/);
-            if (simpleMatch) {
-                tropLon = parseFloat(simpleMatch[1]);
-                if (simpleMatch[2]) decDeg = parseFloat(simpleMatch[2]);
+        if (numericTokens.length >= 2) {
+            const lastNum = parseFloat(numericTokens[numericTokens.length - 1]);
+            const secondLastNum = parseFloat(numericTokens[numericTokens.length - 2]);
+            if (Math.abs(lastNum) <= 90 && secondLastNum >= -360 && secondLastNum <= 360) {
+                tropLon = secondLastNum;
+            } else {
+                tropLon = lastNum;
             }
+            const deltaCandidate = numericTokens.find((tok) => {
+                const v = parseFloat(tok);
+                return v > 0.001 && v < 50 && !tok.includes('e') && !tok.includes('E');
+            });
+            if (deltaCandidate) rangeAu = parseFloat(deltaCandidate);
+        } else if (numericTokens.length === 1) {
+            tropLon = parseFloat(numericTokens[0]);
         }
 
         if (tropLon === undefined || isNaN(tropLon)) continue;
@@ -550,7 +630,7 @@ function getValueAtMs(series: EphemPoint[], targetMs: number): number {
 
     const p0 = series[lo];
     const p1 = series[hi];
-    const fraction = (targetMs - p0.utcMs) / (p1.utcMs - p0.utcMs);
+    const fraction = (targetMs - p0.utcMs) / Math.max(1, (p1.utcMs - p0.utcMs));
     let delta = p1.sidLon - p0.sidLon;
     if (delta < -180) delta += 360;
     if (delta > 180) delta -= 360;
@@ -579,6 +659,7 @@ function findCrossingMs(
     targetDeg: number,
     direction: 'backward' | 'forward'
 ): number {
+    if (series.length === 0) return refMs;
     const stepMs = 15 * 60 * 1000;
     const maxHours = 40;
     let tPrev = refMs;
@@ -614,7 +695,28 @@ function formatDateStr(utcMs: number): string {
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-function crossVerifySunriseSunset(
+function collectFreeAstroData(rawData: any, fallbackWeekdayNum: number): FreeAstroCollectedData {
+    const nakRaw = rawData?.nakshatra?.name || rawData?.request_time_panchang?.nakshatra?.name || "";
+    const tithiRaw = rawData?.tithi?.name || rawData?.request_time_panchang?.tithi?.name || "";
+    const sunSignRaw = rawData?.request_time_panchang?.sun_sign?.sun_sign_id ?? rawData?.request_time_panchang?.sun_sign?.sign_id;
+    const sunDegRaw = rawData?.request_time_panchang?.sun_sign?.degree;
+    const moonSignRaw = rawData?.request_time_panchang?.moon_sign?.moon_sign_id;
+
+    return {
+        sunrise: rawData?.sunrise || rawData?.request_time_panchang?.sunrise || "",
+        sunset: rawData?.sunset || rawData?.request_time_panchang?.sunset || "",
+        rahuStart: rawData?.rahu_kalam?.start || rawData?.request_time_panchang?.rahu_kalam?.start || "",
+        rahuEnd: rawData?.rahu_kalam?.end || rawData?.request_time_panchang?.rahu_kalam?.end || "",
+        nakshatraMal: nakshatraMap[nakRaw] || nakRaw || "",
+        tithiMal: tithiMap[tithiRaw] || tithiRaw || "",
+        weekdayNum: Number(rawData?.weekday?.number) || fallbackWeekdayNum,
+        sunSignId: sunSignRaw !== undefined ? Number(sunSignRaw) : undefined,
+        sunDegree: sunDegRaw !== undefined ? Number(sunDegRaw) : undefined,
+        moonSignId: moonSignRaw !== undefined ? Number(moonSignRaw) : undefined
+    };
+}
+
+function crossMatchSunriseSunset(
     apiSunrise: string,
     apiSunset: string,
     nasaSunrise: string,
@@ -624,10 +726,10 @@ function crossVerifySunriseSunset(
     const resolvedSunset = apiSunset || nasaSunset || "";
 
     if (apiSunrise && nasaSunrise && Math.abs(timeToMins(apiSunrise) - timeToMins(nasaSunrise)) > 20) {
-        console.warn(`Sunrise cross-check mismatch (API=${apiSunrise}, NASA=${nasaSunrise})`);
+        console.warn(`Cross-match note (Sunrise): FreeAstroAPI=${apiSunrise}, NASA=${nasaSunrise}`);
     }
     if (apiSunset && nasaSunset && Math.abs(timeToMins(apiSunset) - timeToMins(nasaSunset)) > 20) {
-        console.warn(`Sunset cross-check mismatch (API=${apiSunset}, NASA=${nasaSunset})`);
+        console.warn(`Cross-match note (Sunset): FreeAstroAPI=${apiSunset}, NASA=${nasaSunset}`);
     }
 
     return { sunrise: resolvedSunrise, sunset: resolvedSunset };
@@ -666,7 +768,7 @@ async function queryNasaHorizonsForCoord(
     const planetDatabase: Record<string, PlanetDatabaseEntry> = {};
     for (let i = 0; i < targets.length; i++) {
         const t = targets[i];
-        const parsed = parseHorizonsCombined(responses[i]?.data?.result || "");
+        const parsed = parseHorizonsFlexible(responses[i]?.data?.result || "");
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
@@ -680,7 +782,7 @@ async function queryNasaHorizonsForCoord(
     const moonRiseSetEvents = planetDatabase.moon.riseSetEvents;
     const sunRiseSetEvents = planetDatabase.sun.riseSetEvents;
 
-    if (moonSeries.length < 10 || sunSeries.length < 10) {
+    if (moonSeries.length < 4 && sunSeries.length < 4) {
         return null;
     }
 
@@ -711,9 +813,10 @@ async function fetchNasaPanchangData(
 
     const { moonSeries, sunSeries, moonRiseSetEvents, sunRiseSetEvents, planetDatabase } = ephemBundle;
 
+    const minLen = Math.min(moonSeries.length, sunSeries.length);
     const tithiDiffSeries: EphemPoint[] = [];
     const yogaSumSeries: EphemPoint[] = [];
-    for (let i = 0; i < Math.min(moonSeries.length, sunSeries.length); i++) {
+    for (let i = 0; i < minLen; i++) {
         const mLon = moonSeries[i].sidLon;
         const sLon = sunSeries[i].sidLon;
         tithiDiffSeries.push({
@@ -740,15 +843,15 @@ async function fetchNasaPanchangData(
 
 app.get('/api/panchangam', async (req: Request, res: Response) => {
     try {
-        const options: Intl.DateTimeFormatOptions = { 
-            timeZone: 'Asia/Kolkata', 
-            year: 'numeric', 
-            month: 'numeric', 
-            day: 'numeric' 
+        const options: Intl.DateTimeFormatOptions = {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric'
         };
         const formatter = new Intl.DateTimeFormat('en-IN', options);
         const parts = formatter.formatToParts(new Date());
-        
+
         let year = 2026, month = 12, day = 1;
         for (const p of parts) {
             if (p.type === 'year') year = parseInt(p.value);
@@ -760,15 +863,20 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const lat = 10.9469333;
         const lng = 75.8895706;
 
+        const dayStartUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0) - (5.5 * 3600 * 1000);
+        const dayEndUtcMs = dayStartUtcMs + (24 * 3600 * 1000);
+        const fallbackWeekdayNum = new Date(dayStartUtcMs + (5.5 * 3600 * 1000)).getUTCDay() + 1;
+
+        // ഘട്ടം 1 & 2: FreeAstroAPI-യിൽ നിന്ന് ലഭ്യമായ ഡാറ്റ കളക്ട് ചെയ്യുകയും NASA JPL Horizons ഡാറ്റ എടുക്കുകയും ചെയ്യുന്നു
         const [astroResponse, nasaData] = await Promise.all([
             axios.post("https://api.freeastroapi.com/api/v2/vedic/panchang", {
                 year: year, month: month, day: day,
                 hour: 6, minute: 0, city: "Pattaruparambu, Tirur",
                 lat: lat, lng: lng, tz_str: "Asia/Kolkata"
             }, {
-                headers: { 
+                headers: {
                     "Content-Type": "application/json",
-                    "x-api-key": process.env.ASTRO_API_KEY 
+                    "x-api-key": process.env.ASTRO_API_KEY
                 },
                 timeout: 15000
             }).catch((err) => {
@@ -781,9 +889,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             })
         ]);
 
-        const data = astroResponse?.data;
-        const dayStartUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0) - (5.5 * 3600 * 1000);
-        const dayEndUtcMs = dayStartUtcMs + (24 * 3600 * 1000);
+        const freeAstro = collectFreeAstroData(astroResponse?.data, fallbackWeekdayNum);
 
         let nasaSunriseHHMM = "";
         let nasaSunsetHHMM = "";
@@ -803,17 +909,15 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
         }
 
-        const verifiedSunTimes = crossVerifySunriseSunset(
-            data?.sunrise || "",
-            data?.sunset || "",
+        // ഘട്ടം 3: FreeAstroAPI + NASA ക്രോസ്-മാച്ച്
+        const verifiedSunTimes = crossMatchSunriseSunset(
+            freeAstro.sunrise,
+            freeAstro.sunset,
             nasaSunriseHHMM,
             nasaSunsetHHMM
         );
 
-        // ==========================================
-        // 1. നിലവിലുള്ള API വിവരങ്ങൾ + ഗ്രഹ-ഡാറ്റാബേസ് & തിരുക്കണിത നാഴിക-വിനാഴിക സമന്വയം
-        // ==========================================
-        const weekdayNum = data?.weekday?.number || (new Date(dayStartUtcMs + (5.5 * 3600 * 1000)).getUTCDay() + 1);
+        const weekdayNum = freeAstro.weekdayNum;
         const dayIndex = weekdayNum - 1;
         const varaadhipanName = varaadhipanMap[weekdayNum] || "";
         const varaadhipanText = varaadhipanName ? `ഇന്നത്തെ വാരാധിപൻ, ${varaadhipanName}, ആണ്.` : "";
@@ -831,10 +935,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
             const dayLength = ssMins - srMins;
-            const partLength = dayLength / 8; 
-            
-            const yamaParts = [5, 4, 3, 2, 1, 7, 6]; 
-            const gulikaParts = [7, 6, 5, 4, 3, 2, 1]; 
+            const partLength = dayLength / 8;
+
+            const yamaParts = [5, 4, 3, 2, 1, 7, 6];
+            const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
 
             const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength);
             yamaStartRaw = minsToTime(yamaStartMin);
@@ -865,11 +969,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (nasaData && nasaData.moonSeries.length > 0) {
                 const middayUtcMs = Date.UTC(year, month - 1, day, 12, 0, 0) - (5.5 * 3600 * 1000);
                 const moonDecl = getDeclinationAtMs(nasaData.moonSeries, middayUtcMs);
-                const sunDecl = getDeclinationAtMs(nasaData.sunSeries, middayUtcMs);
+                const sunDecl = nasaData.sunSeries.length > 0 ? getDeclinationAtMs(nasaData.sunSeries, middayUtcMs) : 0;
                 const equatorDiffDeg = moonDecl - sunDecl;
-                const angularSepDeg = getValueAtMs(nasaData.tithiDiffSeries, middayUtcMs);
+                const angularSepDeg = nasaData.tithiDiffSeries.length > 0 ? getValueAtMs(nasaData.tithiDiffSeries, middayUtcMs) : 0;
 
-                // ബുധൻ, ശുക്രൻ, ചൊവ്വ, വ്യാഴം, ശനി എന്നിവയുടെ നിലവിലെ കോണളവ് & ഡെക്ലിനേഷൻ ഫാക്ടർ
                 let planetaryAngleSum = 0;
                 let planetCount = 0;
                 for (const pKey of ['mercury', 'venus', 'mars', 'jupiter', 'saturn']) {
@@ -905,23 +1008,23 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
         }
 
-        const sunSignId = data?.request_time_panchang?.sun_sign?.sun_sign_id || data?.request_time_panchang?.sun_sign?.sign_id;
-        const sunDegree = data?.request_time_panchang?.sun_sign?.degree;
+        const sunSignId = freeAstro.sunSignId;
+        const sunDegree = freeAstro.sunDegree;
 
         let malMonthText = "";
         let njattuvelaText = "";
         let rithuText = "";
-        if (sunSignId && sunDegree !== undefined) {
+        if (sunSignId && sunDegree !== undefined && !isNaN(sunDegree)) {
             const malMonth = malMonthMap[sunSignId] || "";
             const tamMonth = tamMonthMap[sunSignId] || "";
-            const solarDate = Math.floor(sunDegree) + 1; 
-            
+            const solarDate = Math.floor(sunDegree) + 1;
+
             let kollaVarsham = year - 825;
             if (month > 8 || (month === 8 && day >= 17)) {
                 kollaVarsham = year - 824;
             }
 
-            malMonthText = `കൊല്ലവർഷം ${kollaVarsham} ${malMonth} മാസം, ${solarDate}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${solarDate} ആം തീയതി.`;
+            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${numberToMalayalam(solarDate)}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${numberToMalayalam(solarDate)} ആം തീയതി.`;
 
             const totalSunDegrees = ((sunSignId - 1) * 30) + sunDegree;
             const nakshatraIndex = Math.floor(totalSunDegrees / 13.3333) % 27;
@@ -942,7 +1045,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const solarDate = Math.floor(degInSign) + 1;
             let kollaVarsham = year - 825;
             if (month > 8 || (month === 8 && day >= 17)) kollaVarsham = year - 824;
-            malMonthText = `കൊല്ലവർഷം ${kollaVarsham} ${malMonth} മാസം, ${solarDate}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${solarDate} ആം തീയതി.`;
+            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${numberToMalayalam(solarDate)}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${numberToMalayalam(solarDate)} ആം തീയതി.`;
             const nakIdxSolar = Math.floor(sLon / (360 / 27)) % 27;
             njattuvelaText = `ഇന്നത്തെ ഞാറ്റുവേല, ${njattuvelaList[nakIdxSolar] || "തിരുവാതിര"}, ഞാറ്റുവേലയാണ്.`;
             rithuText = `ഇന്നത്തെ ഋതു, ${rithuMap[signIdx1to12] || "വസന്ത ഋതു"}, ആണ്.`;
@@ -955,8 +1058,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             brahmaEndRaw = minsToTime(srMins - 48 < 0 ? srMins - 48 + 1440 : srMins - 48);
         }
 
-        const rahuStartRaw = data?.rahu_kalam?.start || "";
-        const rahuEndRaw = data?.rahu_kalam?.end || "";
+        const rahuStartRaw = freeAstro.rahuStart;
+        const rahuEndRaw = freeAstro.rahuEnd;
 
         let dinamanamText = "";
         if (srMins > 0 && ssMins > srMins) {
@@ -974,14 +1077,11 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const yamaText = !yamaStartRaw ? "യമഗണ്ഡകാലം ലഭ്യമല്ല." : `യമഗണ്ഡകാലം, ${formatTimeSpoken(yamaStartRaw)}, മുതൽ, ${formatTimeSpoken(yamaEndRaw)}, വരെ ആണ്.`;
         const durmuhurthamText = !durmuhurthamStartRaw ? "ദുർമുഹൂർത്തം ലഭ്യമല്ല." : `ദുർമുഹൂർത്തം, ${formatTimeSpoken(durmuhurthamStartRaw)}, മുതൽ, ${formatTimeSpoken(durmuhurthamEndRaw)}, വരെ ആണ്.`;
         const abhijitText = !abhijitStartRaw ? "അഭിജിത്ത് മുഹൂർത്തം ലഭ്യമല്ല." : `അഭിജിത്ത് മുഹൂർത്തം, ${formatTimeSpoken(abhijitStartRaw)}, മുതൽ, ${formatTimeSpoken(abhijitEndRaw)}, വരെ ആണ്.`;
-        
+
         // സൂര്യോദയത്തിന് ഏത് സമയത്തായാലും "രാവിലെ" എന്ന് മാത്രം; സൂര്യാസ്തമയത്തിന് ഏത് സമയത്തായാലും "സന്ധ്യയ്ക്ക്" എന്ന് മാത്രം
         const sunriseText = !sunriseRaw ? "സൂര്യോദയം ലഭ്യമല്ല." : `ഇന്നത്തെ സൂര്യോദയം, ${formatSunTimeSpoken(sunriseRaw, 'sunrise')}, ആണ്.`;
         const sunsetText = !sunsetRaw ? "സൂര്യാസ്തമയം ലഭ്യമല്ല." : `ഇന്നത്തെ സൂര്യാസ്തമയം, ${formatSunTimeSpoken(sunsetRaw, 'sunset')}, ആണ്.`;
 
-        // ==========================================
-        // 2. NASA JPL HORIZONS കണക്കുകൂട്ടലുകൾ (<= 74 Bytes Chunks)
-        // ==========================================
         let ayanamText = "";
         let sankrantiText = "";
         let illuminationText = "";
@@ -1015,67 +1115,67 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let activeTithiIdx = -1;
         let activeNakIdx = -1;
 
-        const apiTithiRaw = data?.tithi?.name || data?.request_time_panchang?.tithi?.name || "";
-        const apiTithiMal = tithiMap[apiTithiRaw] || apiTithiRaw || "";
-        const apiNakshatraRaw = data?.nakshatra?.name || data?.request_time_panchang?.nakshatra?.name || "";
-        const apiNakshatraMal = nakshatraMap[apiNakshatraRaw] || apiNakshatraRaw || "";
-
-        if (nasaData) {
+        if (nasaData && nasaData.moonSeries.length > 0) {
             let actualSunriseUtcMs = nasaData.defaultSunriseUtcMs;
             if (sunriseRaw && sunriseRaw.includes(':')) {
-                const [srH, srM] = sunriseRaw.split(':').map(Number);
-                if (!isNaN(srH) && !isNaN(srM)) {
-                    actualSunriseUtcMs = Date.UTC(year, month - 1, day, srH, srM, 0) - (5.5 * 3600 * 1000);
+                const parsedSr = parseLooseTimeParts(sunriseRaw);
+                if (parsedSr && !isNaN(parsedSr.h) && !isNaN(parsedSr.m)) {
+                    actualSunriseUtcMs = Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - (5.5 * 3600 * 1000);
                 }
             }
 
             const refMs = actualSunriseUtcMs;
-
             const moonLon = getValueAtMs(nasaData.moonSeries, refMs);
-            const sunLon = getValueAtMs(nasaData.sunSeries, refMs);
-            const tithiDiff = getValueAtMs(nasaData.tithiDiffSeries, refMs);
-            const yogaSum = getValueAtMs(nasaData.yogaSumSeries, refMs);
+            const hasSun = nasaData.sunSeries.length > 0;
+            const sunLon = hasSun ? getValueAtMs(nasaData.sunSeries, refMs) : 0;
+            const tithiDiff = nasaData.tithiDiffSeries.length > 0
+                ? getValueAtMs(nasaData.tithiDiffSeries, refMs)
+                : ((moonLon - sunLon) % 360 + 360) % 360;
+            const yogaSum = nasaData.yogaSumSeries.length > 0
+                ? getValueAtMs(nasaData.yogaSumSeries, refMs)
+                : ((moonLon + sunLon) % 360 + 360) % 360;
 
-            // A. അയനം & മാസസംക്രമം
-            ayanamText = (sunLon >= 270 || sunLon < 90) ? "ഉത്തരായനം." : "ദക്ഷിണായനം.";
-            const sunStartLon = getValueAtMs(nasaData.sunSeries, dayStartUtcMs);
-            const sunEndLon = getValueAtMs(nasaData.sunSeries, dayEndUtcMs);
-            const rashiStart = Math.floor(sunStartLon / 30);
-            const rashiEnd = Math.floor(sunEndLon / 30);
-            if (rashiStart !== rashiEnd) {
-                const targetBoundary = (rashiEnd * 30) % 360;
-                const sankrantiMs = findCrossingMs(nasaData.sunSeries, dayStartUtcMs, targetBoundary, 'forward');
-                const skFmt = formatExactTimeIst(sankrantiMs, year, month, day);
-                sankrantiText = `ഇന്ന്, ${skFmt.dayPrefix}${skFmt.timeText}, സമയത്ത്, ${rashiListMal[rashiEnd]} സംക്രമം, നടക്കുന്നു.`;
+            if (hasSun) {
+                ayanamText = (sunLon >= 270 || sunLon < 90) ? "ഉത്തരായനം." : "ദക്ഷിണായനം.";
+                const sunStartLon = getValueAtMs(nasaData.sunSeries, dayStartUtcMs);
+                const sunEndLon = getValueAtMs(nasaData.sunSeries, dayEndUtcMs);
+                const rashiStart = Math.floor(sunStartLon / 30);
+                const rashiEnd = Math.floor(sunEndLon / 30);
+                if (rashiStart !== rashiEnd) {
+                    const targetBoundary = (rashiEnd * 30) % 360;
+                    const sankrantiMs = findCrossingMs(nasaData.sunSeries, dayStartUtcMs, targetBoundary, 'forward');
+                    const skFmt = formatExactTimeIst(sankrantiMs, year, month, day);
+                    sankrantiText = `ഇന്ന്, ${skFmt.dayPrefix}${skFmt.timeText}, സമയത്ത്, ${rashiListMal[rashiEnd]} സംക്രമം, നടക്കുന്നു.`;
+                }
             }
 
-            // B. ചന്ദ്രന്റെ പ്രകാശമാനത
             const illumPct = Math.round(((1 - Math.cos((tithiDiff * Math.PI) / 180)) / 2) * 100);
             illuminationText = `ഇന്ന് ചന്ദ്രൻ, ${numberToMalayalam(illumPct)}, ശതമാനം പ്രകാശമാനമാണ്.`;
 
-            // C. പക്ഷവും തിഥിയും
             const tithiIdx = Math.floor(tithiDiff / 12.0) % 30;
             activeTithiIdx = tithiIdx;
-            const tithiNameMal = tithiListMal[tithiIdx] || "പ്രഥമ";
-            if (apiTithiMal && apiTithiMal !== tithiNameMal) {
-                console.warn(`Tithi cross-check diff: FreeAstroAPI=${apiTithiMal}, NASA JPL=${tithiNameMal}`);
+            const tithiNameMal = tithiListMal[tithiIdx] || freeAstro.tithiMal || "പ്രഥമ";
+            if (freeAstro.tithiMal && freeAstro.tithiMal !== tithiNameMal) {
+                console.warn(`Cross-match note (Tithi): FreeAstroAPI=${freeAstro.tithiMal}, NASA JPL=${tithiNameMal}`);
             }
             pakshamText = tithiIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
 
-            const tithiStartMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, tithiIdx * 12.0, 'backward');
-            const tithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, ((tithiIdx + 1) * 12.0) % 360, 'forward');
-            const tStartFmt = formatExactTimeIst(tithiStartMs, year, month, day);
-            const tEndFmt = formatExactTimeIst(tithiEndMs, year, month, day);
+            if (nasaData.tithiDiffSeries.length > 0) {
+                const tithiStartMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, tithiIdx * 12.0, 'backward');
+                const tithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, ((tithiIdx + 1) * 12.0) % 360, 'forward');
+                const tStartFmt = formatExactTimeIst(tithiStartMs, year, month, day);
+                const tEndFmt = formatExactTimeIst(tithiEndMs, year, month, day);
+                tithiDetailText = `തിഥി, ${tithiNameMal}. ${tithiNameMal} തിഥി, ആരംഭം, ${tStartFmt.dayPrefix}${tStartFmt.timeText}, മുതൽ. അവസാനം, ${tEndFmt.dayPrefix}${tEndFmt.timeText}, വരെ ആണ്.`;
+            } else {
+                tithiDetailText = `തിഥി, ${tithiNameMal}.`;
+            }
 
-            tithiDetailText = `തിഥി, ${tithiNameMal}. ${tithiNameMal} തിഥി, ആരംഭം, ${tStartFmt.dayPrefix}${tStartFmt.timeText}, മുതൽ. അവസാനം, ${tEndFmt.dayPrefix}${tEndFmt.timeText}, വരെ ആണ്.`;
-
-            // D. നക്ഷത്രം, പാദം, ഉദയാൽപരം നാഴിക-വിനാഴിക & നക്ഷത്രാധിപൻ
             const nakSpan = 360.0 / 27.0;
             const nakIdx = Math.floor(moonLon / nakSpan) % 27;
             activeNakIdx = nakIdx;
-            const nakNameMal = nakshatraListMal[nakIdx];
-            if (apiNakshatraMal && apiNakshatraMal !== nakNameMal) {
-                console.warn(`Nakshatra cross-check diff: FreeAstroAPI=${apiNakshatraMal}, NASA JPL=${nakNameMal}`);
+            const nakNameMal = nakshatraListMal[nakIdx] || freeAstro.nakshatraMal;
+            if (freeAstro.nakshatraMal && freeAstro.nakshatraMal !== nakNameMal) {
+                console.warn(`Cross-match note (Nakshatra): FreeAstroAPI=${freeAstro.nakshatraMal}, NASA JPL=${nakNameMal}`);
             }
             const nLordName = nakshatraLordMap[nakIdx] || "";
             if (nLordName) {
@@ -1096,7 +1196,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 ? `ഇന്നത്തെ നക്ഷത്രം, ${nakNameMal}, ${padaWords[padaNum]}, ആണ്. ${udayalparamText} ${nakNameMal} നക്ഷത്രം, ആരംഭം, ${nStartFmt.dayPrefix}${nStartFmt.timeText}, മുതൽ. അവസാനം, ${nEndFmt.dayPrefix}${nEndFmt.timeText}, വരെ ആണ്.`
                 : `ഇന്നത്തെ നക്ഷത്രം, ${nakNameMal}, ${padaWords[padaNum]}, ആണ്. ${nakNameMal} നക്ഷത്രം, ആരംഭം, ${nStartFmt.dayPrefix}${nStartFmt.timeText}, മുതൽ. അവസാനം, ${nEndFmt.dayPrefix}${nEndFmt.timeText}, വരെ ആണ്.`;
 
-            // ഇന്നത്തെ വ്രതങ്ങൾ (പിതൃതർപ്പണം ഒഴിവാക്കി)
             const vrataParts: string[] = [];
             if (tithiIdx === 14) vrataParts.push("ഇന്ന്, പൗർണ്ണമി വ്രതമാണ്.");
             else if (tithiIdx === 10 || tithiIdx === 25) vrataParts.push("ഇന്ന്, ഏകാദശി വ്രതമാണ്.");
@@ -1115,17 +1214,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 specialEventText = vrataParts.join(" ");
             }
 
-            // E. നിത്യയോഗം
             const yogaIdx = Math.floor(yogaSum / nakSpan) % 27;
             const yogaNameMal = yogaListMal[yogaIdx];
-            const yogaStartMs = findCrossingMs(nasaData.yogaSumSeries, refMs, yogaIdx * nakSpan, 'backward');
-            const yogaEndMs = findCrossingMs(nasaData.yogaSumSeries, refMs, ((yogaIdx + 1) * nakSpan) % 360, 'forward');
-            const yStartFmt = formatExactTimeIst(yogaStartMs, year, month, day);
-            const yEndFmt = formatExactTimeIst(yogaEndMs, year, month, day);
+            if (nasaData.yogaSumSeries.length > 0) {
+                const yogaStartMs = findCrossingMs(nasaData.yogaSumSeries, refMs, yogaIdx * nakSpan, 'backward');
+                const yogaEndMs = findCrossingMs(nasaData.yogaSumSeries, refMs, ((yogaIdx + 1) * nakSpan) % 360, 'forward');
+                const yStartFmt = formatExactTimeIst(yogaStartMs, year, month, day);
+                const yEndFmt = formatExactTimeIst(yogaEndMs, year, month, day);
+                yogaDetailText = `ഇന്നത്തെ നിത്യയോഗം, ${yogaNameMal}, ${yStartFmt.dayPrefix}${yStartFmt.timeText}, മുതൽ. അവസാനം, ${yEndFmt.dayPrefix}${yEndFmt.timeText}, വരെ ആണ്.`;
+            } else {
+                yogaDetailText = `ഇന്നത്തെ നിത്യയോഗം, ${yogaNameMal}, ആണ്.`;
+            }
 
-            yogaDetailText = `ഇന്നത്തെ നിത്യയോഗം, ${yogaNameMal}, ${yStartFmt.dayPrefix}${yStartFmt.timeText}, മുതൽ. അവസാനം, ${yEndFmt.dayPrefix}${yEndFmt.timeText}, വരെ ആണ്.`;
-
-            // F. കരണം & വിഷ്ടി (ഭദ്ര) കരണം മുന്നറിയിപ്പ്
             const getKaranaLabel = (kIdx: number) => {
                 if (kIdx === 0) return "കിംസ്തുഘ്നം";
                 if (kIdx === 57) return "ശകുനി";
@@ -1136,33 +1236,36 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const karanaIdx1 = Math.floor(tithiDiff / 6.0) % 60;
             const karanaName1 = getKaranaLabel(karanaIdx1);
-            const k1StartMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, karanaIdx1 * 6.0, 'backward');
-            const k1EndMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward');
-            const k1StartFmt = formatExactTimeIst(k1StartMs, year, month, day);
-            const k1EndFmt = formatExactTimeIst(k1EndMs, year, month, day);
+            if (nasaData.tithiDiffSeries.length > 0) {
+                const k1StartMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, karanaIdx1 * 6.0, 'backward');
+                const k1EndMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward');
+                const k1StartFmt = formatExactTimeIst(k1StartMs, year, month, day);
+                const k1EndFmt = formatExactTimeIst(k1EndMs, year, month, day);
 
-            const karanaIdx2 = (karanaIdx1 + 1) % 60;
-            const karanaName2 = getKaranaLabel(karanaIdx2);
-            const k2EndMs = findCrossingMs(nasaData.tithiDiffSeries, k1EndMs + 60000, ((karanaIdx2 + 1) * 6.0) % 360, 'forward');
-            const k2EndFmt = formatExactTimeIst(k2EndMs, year, month, day);
+                const karanaIdx2 = (karanaIdx1 + 1) % 60;
+                const karanaName2 = getKaranaLabel(karanaIdx2);
+                const k2EndMs = findCrossingMs(nasaData.tithiDiffSeries, k1EndMs + 60000, ((karanaIdx2 + 1) * 6.0) % 360, 'forward');
+                const k2EndFmt = formatExactTimeIst(k2EndMs, year, month, day);
 
-            const karanaIdx3 = (karanaIdx1 + 2) % 60;
-            const karanaName3 = getKaranaLabel(karanaIdx3);
-            const k3EndMs = findCrossingMs(nasaData.tithiDiffSeries, k2EndMs + 60000, ((karanaIdx3 + 1) * 6.0) % 360, 'forward');
-            const k3EndFmt = formatExactTimeIst(k3EndMs, year, month, day);
+                const karanaIdx3 = (karanaIdx1 + 2) % 60;
+                const karanaName3 = getKaranaLabel(karanaIdx3);
+                const k3EndMs = findCrossingMs(nasaData.tithiDiffSeries, k2EndMs + 60000, ((karanaIdx3 + 1) * 6.0) % 360, 'forward');
+                const k3EndFmt = formatExactTimeIst(k3EndMs, year, month, day);
 
-            let vishtiWarning = "";
-            if (karanaName1 === "വിഷ്ടി") {
-                vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1StartFmt.dayPrefix}${k1StartFmt.timeText}, മുതൽ. അവസാനം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
-            } else if (karanaName2 === "വിഷ്ടി" && k1EndMs < dayEndUtcMs) {
-                vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, മുതൽ. അവസാനം, ${k2EndFmt.dayPrefix}${k2EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
-            } else if (karanaName3 === "വിഷ്ടി" && k2EndMs < dayEndUtcMs) {
-                vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k2EndFmt.dayPrefix}${k2EndFmt.timeText}, മുതൽ. അവസാനം, ${k3EndFmt.dayPrefix}${k3EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
+                let vishtiWarning = "";
+                if (karanaName1 === "വിഷ്ടി") {
+                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1StartFmt.dayPrefix}${k1StartFmt.timeText}, മുതൽ. അവസാനം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
+                } else if (karanaName2 === "വിഷ്ടി" && k1EndMs < dayEndUtcMs) {
+                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, മുതൽ. അവസാനം, ${k2EndFmt.dayPrefix}${k2EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
+                } else if (karanaName3 === "വിഷ്ടി" && k2EndMs < dayEndUtcMs) {
+                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k2EndFmt.dayPrefix}${k2EndFmt.timeText}, മുതൽ. അവസാനം, ${k3EndFmt.dayPrefix}${k3EndFmt.timeText}, വരെ ആണ്. ഈ സമയത്ത്, ശുഭകരവും, മംഗളകരവുമായ, എല്ലാ കാര്യങ്ങളും, ഒഴിവാക്കുക.`;
+                }
+
+                karanaDetailText = `ഇന്നത്തെ കരണം, ${karanaName1}, ${k1StartFmt.dayPrefix}${k1StartFmt.timeText}, മുതൽ. അവസാനം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, വരെ ആണ്.${vishtiWarning}`;
+            } else {
+                karanaDetailText = `ഇന്നത്തെ കരണം, ${karanaName1}, ആണ്.`;
             }
 
-            karanaDetailText = `ഇന്നത്തെ കരണം, ${karanaName1}, ${k1StartFmt.dayPrefix}${k1StartFmt.timeText}, മുതൽ. അവസാനം, ${k1EndFmt.dayPrefix}${k1EndFmt.timeText}, വരെ ആണ്.${vishtiWarning}`;
-
-            // G. ചന്ദ്രരാശി & കൂറുമാറ്റ സമയം & രാശ്യാധിപൻ
             const moonRashiIdx = Math.floor(moonLon / 30.0) % 12;
             const moonRashiName = rashiListMal[moonRashiIdx];
             const moonRashiStars = rashiStarsWithPadaMap[moonRashiIdx] || "";
@@ -1182,50 +1285,14 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiStars}, എന്ന ${moonRashiName}ക്കൂർ, ആണ്.`;
             }
 
-            // H. ചന്ദ്രബലവും ചന്ദ്രാഷ്ടമ നക്ഷത്രങ്ങളും (<= 74 Bytes per chunk)
-            const r4Idx = (moonRashiIdx + 3) % 12;
-            const r4Name = rashiListMal[r4Idx];
-            const r4Stars = rashiStarsWithPadaMap[r4Idx] || "";
-            const r8Idx = (moonRashiIdx + 7) % 12;
-            const r8Name = rashiListMal[r8Idx];
-            const r8Stars = rashiStarsWithPadaMap[r8Idx] || "";
-            const r12Idx = (moonRashiIdx + 11) % 12;
-            const r12Name = rashiListMal[r12Idx];
-            const r12Stars = rashiStarsWithPadaMap[r12Idx] || "";
-            const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
+            const ct = buildChandraTaraFromNak(nakIdx, moonRashiIdx);
+            chandrabalamText = ct.chandrabalamText;
+            tarabalamText = ct.tarabalamText;
 
-            chandrabalamText = [
-                `ചന്ദ്രബല പ്രകാരം, നാലാം കൂറായ, ${r4Stars}, എന്ന ${r4Name}ക്കൂറും, പന്ത്രണ്ടാം കൂറായ, ${r12Stars}, എന്ന ${r12Name}ക്കൂറും, ശ്രദ്ധിക്കുക.`,
-                `ഇവർ, യാത്രകളിലും, സാമ്പത്തിക, ഇടപാടുകളിലും, ജാഗ്രത പാലിക്കുക.`,
-                `അഷ്ടമക്കൂറായ, ${r8Stars}, എന്ന ${r8Name} കൂറുകാർ, തിടുക്കത്തിലുള്ള, തീരുമാനങ്ങൾ, ഒഴിവാക്കുക.`,
-                `പ്രത്യേകിച്ച്, ${ashtamaStars}, നക്ഷത്രക്കാർക്ക്, ഇന്ന് ചന്ദ്രാഷ്ടമം, ആണ്.`,
-                `ബാക്കിയുള്ള, എല്ലാ കൂറുകാർക്കും, ഇന്ന് ചന്ദ്രബലം, അനുകൂലമാണ്.`
-            ].join(" ");
-
-            // I. താരാബലം (<= 74 Bytes per chunk)
-            const cautionStars: string[] = [];
-            for (let k = 0; k < 27; k++) {
-                const tara = (((nakIdx - k + 27) % 27) % 9) + 1;
-                if (tara === 3 || tara === 5 || tara === 7) {
-                    cautionStars.push(nakshatraListMal[k]);
-                }
-            }
-            const tGroup1 = cautionStars.slice(0, 3).join(", ");
-            const tGroup2 = cautionStars.slice(3, 6).join(", ");
-            const tGroup3 = cautionStars.slice(6).join(", ");
-
-            tarabalamText = [
-                `താരാബല പ്രകാരം, ${tGroup1}, നക്ഷത്രക്കാർ, ശ്രദ്ധിക്കുക.`,
-                `കൂടാതെ, ${tGroup2}, നക്ഷത്രക്കാരും, ശ്രദ്ധിക്കുക.`,
-                `അതുപോലെ, ${tGroup3}, നക്ഷത്രക്കാർക്കും, ജാഗ്രത വേണം.`,
-                `ബാക്കിയുള്ള, എല്ലാ നക്ഷത്രക്കാർക്കും, ഇന്ന് താരാബലം, അനുകൂലമാണ്.`
-            ].join(" ");
-
-            // J. അമൃതകാലം & വർജ്ജ്യം
-            const nakDurationMs = nakEndMs - nakStartMs;
+            const nakDurationMs = Math.max(60000, nakEndMs - nakStartMs);
             const nextNakIdx = (nakIdx + 1) % 27;
             const nextNakEndMs = findCrossingMs(nasaData.moonSeries, nakEndMs + 60000, ((nextNakIdx + 1) * nakSpan) % 360, 'forward');
-            const nextNakDurationMs = nextNakEndMs - nakEndMs;
+            const nextNakDurationMs = Math.max(60000, nextNakEndMs - nakEndMs);
 
             const amrita1Start = nakStartMs + (amritakalamStartGhati[nakIdx] / 60.0) * nakDurationMs;
             const amrita1End = amrita1Start + (4.0 / 60.0) * nakDurationMs;
@@ -1257,7 +1324,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 varjyamText = `വർജ്ജ്യം, ${vS.dayPrefix}${vS.timeText}, മുതൽ. അവസാനം, ${vE.dayPrefix}${vE.timeText}, വരെ ആണ്.`;
             }
 
-            // K. ആനന്ദാദി യോഗം & ത്രിപുഷ്കര / ദ്വിപുഷ്കര യോഗം & അധിക വിശേഷ യോഗങ്ങൾ
             const anandadiName = anandadiYogaTable[dayIndex]?.[nakIdx] || "";
             if (anandadiName) {
                 anandadiText = `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
@@ -1277,23 +1343,15 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             extraYogasText = buildSpecialYogasSpeech(dayIndex, nakIdx);
 
-            // L. ഗണ്ഡാന്ത സമയം
             const gandantaZones = [
                 { start: 356.6667, nextEnd: 3.3333, isZeroCross: true },
                 { start: 116.6667, nextEnd: 123.3333, isZeroCross: false },
                 { start: 236.6667, nextEnd: 243.3333, isZeroCross: false }
             ];
-            const checkTimes = [dayStartUtcMs, refMs, dayEndUtcMs];
             for (const gz of gandantaZones) {
-                const activeMs = checkTimes.find((t) => {
-                    const lon = getValueAtMs(nasaData.moonSeries, t);
-                    return gz.isZeroCross
-                        ? (lon >= 356.6667 || lon <= 3.3333)
-                        : (lon >= gz.start && lon <= gz.nextEnd);
-                });
-                if (activeMs !== undefined) {
-                    const gStartMs = findCrossingMs(nasaData.moonSeries, activeMs, gz.start, 'backward');
-                    const gEndMs = findCrossingMs(nasaData.moonSeries, activeMs, gz.nextEnd, 'forward');
+                const gStartMs = findCrossingMs(nasaData.moonSeries, refMs, gz.start, 'backward');
+                const gEndMs = findCrossingMs(nasaData.moonSeries, gStartMs + 3600000, gz.nextEnd, 'forward');
+                if (gEndMs >= dayStartUtcMs && gStartMs <= dayEndUtcMs) {
                     const gStartFmt = formatExactTimeIst(gStartMs, year, month, day);
                     const gEndFmt = formatExactTimeIst(gEndMs, year, month, day);
                     gandantaText = `ഗണ്ഡാന്ത സമയം, ${gStartFmt.dayPrefix}${gStartFmt.timeText}, മുതൽ. അവസാനം, ${gEndFmt.dayPrefix}${gEndFmt.timeText}, വരെ ആണ്.`;
@@ -1301,7 +1359,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 }
             }
 
-            // M. പഞ്ചക ദോഷം
             const panchakaRem = ((tithiIdx + 1) + weekdayNum + (nakIdx + 1) + (moonRashiIdx + 1)) % 9;
             const panchakaMap: { [key: number]: string } = {
                 1: "മൃത്യു പഞ്ചക ദോഷം",
@@ -1313,30 +1370,42 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (panchakaMap[panchakaRem]) {
                 panchakaText = `ഇന്ന്, ${panchakaMap[panchakaRem]}, ഉള്ളതിനാൽ, ശ്രദ്ധിക്കുക.`;
             }
-
         } else {
-            const nakshatraEng = data?.nakshatra?.name || "ലഭ്യമല്ല";
-            const nakshatraMal = nakshatraMap[nakshatraEng] || nakshatraEng;
-            const tithiEng = data?.tithi?.name || "ലഭ്യമല്ല";
-            const tithiMal = tithiMap[tithiEng] || tithiEng;
-
-            const shuklaTithis = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima", "Poornima"];
-            pakshamText = shuklaTithis.includes(tithiEng) ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
-            tithiDetailText = `തിഥി, ${tithiMal}.`;
+            const nakshatraMal = freeAstro.nakshatraMal || "ലഭ്യമല്ല";
             nakshatraDetailText = `ഇന്നത്തെ നക്ഷത്രം, ${nakshatraMal} ആണ്.`;
-
-            const foundTIdx = tithiListMal.indexOf(tithiMal);
-            if (foundTIdx !== -1) activeTithiIdx = foundTIdx;
-            const foundNIdx = nakshatraListMal.indexOf(nakshatraMal);
-            if (foundNIdx !== -1) activeNakIdx = foundNIdx;
-            if (foundNIdx !== -1 && nakshatraLordMap[foundNIdx]) {
-                nakshatraLordText = `ഇന്നത്തെ നക്ഷത്രാധിപൻ, ${nakshatraLordMap[foundNIdx]}, ആണ്.`;
+            if (freeAstro.tithiMal) {
+                tithiDetailText = `തിഥി, ${freeAstro.tithiMal}.`;
+                const foundTIdx = tithiListMal.indexOf(freeAstro.tithiMal);
+                if (foundTIdx !== -1) {
+                    activeTithiIdx = foundTIdx;
+                    pakshamText = foundTIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+                }
             }
-            const fallbackMoonRashiIdx = data?.request_time_panchang?.moon_sign?.moon_sign_id
-                ? (Number(data.request_time_panchang.moon_sign.moon_sign_id) - 1)
-                : (foundNIdx !== -1 ? Math.floor((foundNIdx * (360 / 27)) / 30) % 12 : -1);
-            if (fallbackMoonRashiIdx >= 0 && fallbackMoonRashiIdx < 12 && rashiLordMap[fallbackMoonRashiIdx]) {
-                rashiLordText = `ഇന്നത്തെ രാശ്യാധിപൻ, ${rashiLordMap[fallbackMoonRashiIdx]}, ആണ്.`;
+
+            const foundNIdx = nakshatraListMal.indexOf(nakshatraMal);
+            if (foundNIdx !== -1) {
+                activeNakIdx = foundNIdx;
+                if (nakshatraLordMap[foundNIdx]) {
+                    nakshatraLordText = `ഇന്നത്തെ നക്ഷത്രാധിപൻ, ${nakshatraLordMap[foundNIdx]}, ആണ്.`;
+                }
+                const estMoonRashiIdx = freeAstro.moonSignId
+                    ? ((freeAstro.moonSignId - 1 + 12) % 12)
+                    : (Math.floor((foundNIdx * (360 / 27)) / 30) % 12);
+                const estRashiName = rashiListMal[estMoonRashiIdx];
+                const estRashiStars = rashiStarsWithPadaMap[estMoonRashiIdx] || "";
+                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${estRashiStars}, എന്ന ${estRashiName}ക്കൂർ, ആണ്.`;
+                if (rashiLordMap[estMoonRashiIdx]) {
+                    rashiLordText = `ഇന്നത്തെ രാശ്യാധിപൻ, ${rashiLordMap[estMoonRashiIdx]}, ആണ്.`;
+                }
+                const ct = buildChandraTaraFromNak(foundNIdx, estMoonRashiIdx);
+                chandrabalamText = ct.chandrabalamText;
+                tarabalamText = ct.tarabalamText;
+
+                const anandadiName = anandadiYogaTable[dayIndex]?.[foundNIdx] || "";
+                if (anandadiName) {
+                    anandadiText = `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
+                }
+                extraYogasText = buildSpecialYogasSpeech(dayIndex, foundNIdx);
             }
         }
 
