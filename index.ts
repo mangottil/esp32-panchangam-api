@@ -40,7 +40,7 @@ const tithiListMal = [
     "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "പൗർണ്ണമി",
-    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർദ്ദശി", "പഞ്ചമി",
+    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "അമാവാസി"
 ];
@@ -160,6 +160,38 @@ const anandadiYogaTable: string[][] = [
     ["മൃത്യുയോഗം", "കാണയോഗം", "സിദ്ധിയോഗം", "ശുഭയോഗം", "അമൃതയോഗം", "മുസലയോഗം", "ഗദയോഗം", "മാതംഗയോഗം", "രാക്ഷസയോഗം", "ചരയോഗം", "സ്ഥിരയോഗം", "പ്രവർദ്ധയോഗം", "ആനന്ദയോഗം", "കാലദണ്ഡയോഗം", "ധൂമ്രയോഗം", "പ്രജാപതിയോഗം", "സൗമ്യയോഗം", "ധ്വാങ്ക്ഷയോഗം", "ധ്വജയോഗം", "ശ്രീവത്സയോഗം", "വജ്രയോഗം", "മുദ്ഗരയോഗം", "ഛത്രയോഗം", "മിത്രയോഗം", "മാനസയോഗം", "പദ്മയോഗം", "ലുമ്പകയോഗം"],
     ["ശുഭയോഗം", "അമൃതയോഗം", "മുസലയോഗം", "ഗദയോഗം", "മാതംഗയോഗം", "രാക്ഷസയോഗം", "ചരയോഗം", "സ്ഥിരയോഗം", "പ്രവർദ്ധയോഗം", "ആനന്ദയോഗം", "കാലദണ്ഡയോഗം", "ധൂമ്രയോഗം", "പ്രജാപതിയോഗം", "സൗമ്യയോഗം", "ധ്വാങ്ക്ഷയോഗം", "ധ്വജയോഗം", "ശ്രീവത്സയോഗം", "വജ്രയോഗം", "മുദ്ഗരയോഗം", "ഛത്രയോഗം", "മിത്രയോഗം", "മാനസയോഗം", "പദ്മയോഗം", "ലുമ്പകയോഗം", "ഉത്പാതയോഗം", "മൃത്യുയോഗം", "കാണയോഗം"]
 ];
+
+// ഓരോ ആനന്ദാദി യോഗത്തിനും ഏറ്റവും ചെറിയ ലഘു വിവരണം
+const anandadiBriefMap: { [key: string]: string } = {
+    "ആനന്ദയോഗം": "സന്തോഷവും, അനുകൂല ഫലങ്ങളും നൽകുന്ന നല്ല യോഗമാണ്.",
+    "കാലദണ്ഡയോഗം": "തിടുക്കവും, പ്രയാസങ്ങളും ഉണ്ടാകാൻ ഇടയുള്ളതിനാൽ, കരുതലോടെ നീങ്ങുക.",
+    "ധൂമ്രയോഗം": "ചെറിയ മങ്ങലുകളോ, അലച്ചിലോ വരാവുന്ന യോഗമാണ്, ശ്രദ്ധിക്കുക.",
+    "പ്രജാപതിയോഗം": "കുടുംബ കാര്യങ്ങൾക്കും, പുതിയ തുടക്കങ്ങൾക്കും, നല്ല പിന്തുണ നൽകും.",
+    "സൗമ്യയോഗം": "ശാന്തതയും, സൗഹാർദ്ദവും, അനുകൂലതയും, നൽകുന്ന യോഗമാണ്.",
+    "ധ്വാങ്ക്ഷയോഗം": "മനഃക്ലേശമോ, അസ്വസ്ഥതയോ, ഉണ്ടാകാമെന്നതിനാൽ, ശാന്തത പാലിക്കുക.",
+    "ധ്വജയോഗം": "മുന്നേറ്റവും, നേട്ടങ്ങളും, നൽകുന്ന ശുഭയോഗമാണ്.",
+    "ശ്രീവത്സയോഗം": "ഐശ്വര്യവും, സന്തോഷവും, നൽകുന്ന നല്ല യോഗമാണ്.",
+    "വജ്രയോഗം": "ഉറപ്പും, കരുത്തും, നൽകുന്ന യോഗമാണ്, ശ്രദ്ധയോടെ പ്രവർത്തിക്കുക.",
+    "മുദ്ഗരയോഗം": "കഠിനാധ്വാനത്തിലൂടെ, ഫലം കാണുന്ന യോഗമാണ്.",
+    "ഛത്രയോഗം": "സംരക്ഷണവും, മാനസിക ബലവും, നൽകുന്ന നല്ല യോഗമാണ്.",
+    "മിത്രയോഗം": "സൗഹൃദവും, സഹകരണവും, ലഭിക്കുന്ന നല്ല യോഗമാണ്.",
+    "മാനസയോഗം": "മനസ്സിന് സന്തോഷവും, വ്യക്തതയും, നൽകുന്ന യോഗമാണ്.",
+    "പദ്മയോഗം": "ശുഭഫലങ്ങളും, ഐശ്വര്യവും, നൽകുന്ന യോഗമാണ്.",
+    "ലുമ്പകയോഗം": "ചെറിയ തടസ്സങ്ങൾ വരാവുന്ന യോഗമാണ്, ജാഗ്രത പാലിക്കുക.",
+    "ഉത്പാതയോഗം": "ചെറിയ തടസ്സങ്ങളോ, മാറ്റങ്ങളോ ഉണ്ടാകാമെന്നതിനാൽ, ശ്രദ്ധയോടെ നീങ്ങുക.",
+    "മൃത്യുയോഗം": "പ്രധാന നീക്കങ്ങളിൽ, ജാഗ്രത പാലിക്കേണ്ട യോഗമാണ്.",
+    "കാണയോഗം": "ചെറിയ അസ്വസ്ഥതകൾ വരാവുന്ന യോഗമാണ്, സൂക്ഷിക്കുക.",
+    "സിദ്ധിയോഗം": "കാര്യവിജയവും, പൂർത്തീകരണവും, നൽകുന്ന നല്ല യോഗമാണ്.",
+    "ശുഭയോഗം": "മംഗളകാര്യങ്ങൾക്ക്, അനുകൂലമായ നല്ല യോഗമാണ്.",
+    "അമൃതയോഗം": "ഏറ്റവും നല്ല ഫലങ്ങൾ നൽകുന്ന, വിശേഷ യോഗമാണ്.",
+    "മുസലയോഗം": "ശ്രമഭാരം കൂടുതലായി തോന്നാം, കരുതലോടെ പ്രവർത്തിക്കുക.",
+    "ഗദയോഗം": "ജാഗ്രതയോടെയും, നിയന്ത്രണത്തോടെയും, മുന്നോട്ട് പോകുക.",
+    "മാതംഗയോഗം": "പ്രൗഢിയും, ഉയർച്ചയും, നൽകുന്ന നല്ല യോഗമാണ്.",
+    "രാക്ഷസയോഗം": "തർക്കങ്ങളും, പിരിമുറുക്കവും, ഒഴിവാക്കി, ശാന്തത പാലിക്കുക.",
+    "ചരയോഗം": "യാത്രകൾക്കും, മാറ്റങ്ങൾക്കും, അനുകൂലമായ യോഗമാണ്.",
+    "സ്ഥിരയോഗം": "സ്ഥിരമായ നേട്ടങ്ങൾക്കും, അടിത്തറയ്ക്കും, നല്ല യോഗമാണ്.",
+    "പ്രവർദ്ധയോഗം": "വളർച്ചയും, പുരോഗതിയും, നൽകുന്ന നല്ല യോഗമാണ്."
+};
 
 const numToMal: { [key: number]: string } = {
     0: "പൂജ്യം", 1: "ഒന്ന്", 2: "രണ്ട്", 3: "മൂന്ന്", 4: "നാല്", 5: "അഞ്ച്",
@@ -1158,16 +1190,16 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (freeAstro.tithiMal && freeAstro.tithiMal !== tithiNameMal) {
                 console.warn(`Cross-match note (Tithi): FreeAstroAPI=${freeAstro.tithiMal}, NASA JPL=${tithiNameMal}`);
             }
-            pakshamText = tithiIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+            pakshamText = tithiIdx < 15 ? "ഇന്ന് വെളുത്ത പക്ഷം." : "ഇന്ന് കറുത്ത പക്ഷം.";
 
             if (nasaData.tithiDiffSeries.length > 0) {
                 const tithiStartMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, tithiIdx * 12.0, 'backward');
                 const tithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, refMs, ((tithiIdx + 1) * 12.0) % 360, 'forward');
                 const tStartFmt = formatExactTimeIst(tithiStartMs, year, month, day);
                 const tEndFmt = formatExactTimeIst(tithiEndMs, year, month, day);
-                tithiDetailText = `തിഥി, ${tithiNameMal}. ${tithiNameMal} തിഥി, ആരംഭം, ${tStartFmt.dayPrefix}${tStartFmt.timeText}, മുതൽ. അവസാനം, ${tEndFmt.dayPrefix}${tEndFmt.timeText}, വരെ ആണ്.`;
+                tithiDetailText = `ഇന്നത്തെ തിഥി, ${tithiNameMal} തിഥി. ${tithiNameMal} തിഥി, ആരംഭം, ${tStartFmt.dayPrefix}${tStartFmt.timeText}, മുതൽ. അവസാനം, ${tEndFmt.dayPrefix}${tEndFmt.timeText}, വരെ ആണ്.`;
             } else {
-                tithiDetailText = `തിഥി, ${tithiNameMal}.`;
+                tithiDetailText = `ഇന്നത്തെ തിഥി, ${tithiNameMal} തിഥി.`;
             }
 
             const nakSpan = 360.0 / 27.0;
@@ -1266,6 +1298,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 karanaDetailText = `ഇന്നത്തെ കരണം, ${karanaName1}, ആണ്.`;
             }
 
+            // ചന്ദ്രരാശി / കൂറ് — ലളിതവും വ്യക്തവുമായ അവതരണം
             const moonRashiIdx = Math.floor(moonLon / 30.0) % 12;
             const moonRashiName = rashiListMal[moonRashiIdx];
             const moonRashiStars = rashiStarsWithPadaMap[moonRashiIdx] || "";
@@ -1278,11 +1311,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const nextRashiStars = rashiStarsWithPadaMap[nextRashiIdx] || "";
             const rashiEndMs = findCrossingMs(nasaData.moonSeries, refMs, (nextRashiIdx * 30.0) % 360, 'forward');
 
+            const rashiIntro = `ഇന്നത്തെ ചന്ദ്രരാശി, അഥവാ കൂറ്, ${moonRashiName} ആണ്. ചന്ദ്രൻ ഈ രാശിയിലൂടെ, സഞ്ചരിക്കുന്ന സമയത്തെ, കൂറാണ് ഇത്. ${moonRashiName}ക്കൂറിൽ വരുന്ന നക്ഷത്രങ്ങൾ, ${moonRashiStars}, എന്നിവയാണ്.`;
             if (rashiEndMs >= dayStartUtcMs && rashiEndMs <= dayEndUtcMs) {
                 const rEndFmt = formatExactTimeIst(rashiEndMs, year, month, day);
-                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiStars}, എന്ന ${moonRashiName}ക്കൂർ, ${rEndFmt.dayPrefix}${rEndFmt.timeText}, വരെ ആണ്. തുടർന്ന്, ${nextRashiStars}, എന്ന ${nextRashiName}ക്കൂറിലേക്ക്, മാറുന്നു.`;
+                moonRashiText = `${rashiIntro} ഈ കൂർ, ${rEndFmt.dayPrefix}${rEndFmt.timeText}, വരെ ആണ്. തുടർന്ന്, ${nextRashiName}ക്കൂറിലേക്ക്, മാറുന്നു. അതിൽ വരുന്ന നക്ഷത്രങ്ങൾ, ${nextRashiStars}, എന്നിവയാണ്.`;
             } else {
-                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${moonRashiStars}, എന്ന ${moonRashiName}ക്കൂർ, ആണ്.`;
+                moonRashiText = rashiIntro;
             }
 
             const ct = buildChandraTaraFromNak(nakIdx, moonRashiIdx);
@@ -1326,7 +1360,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const anandadiName = anandadiYogaTable[dayIndex]?.[nakIdx] || "";
             if (anandadiName) {
-                anandadiText = `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
+                const anandadiBrief = anandadiBriefMap[anandadiName] || "";
+                anandadiText = anandadiBrief
+                    ? `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്. ${anandadiBrief}`
+                    : `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
             }
 
             const tithiNum1to15 = (tithiIdx % 15) + 1;
@@ -1343,6 +1380,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             extraYogasText = buildSpecialYogasSpeech(dayIndex, nakIdx);
 
+            // ഗണ്ഡാന്ത സമയം + ലഘു വിവരണം
             const gandantaZones = [
                 { start: 356.6667, nextEnd: 3.3333, isZeroCross: true },
                 { start: 116.6667, nextEnd: 123.3333, isZeroCross: false },
@@ -1354,31 +1392,32 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 if (gEndMs >= dayStartUtcMs && gStartMs <= dayEndUtcMs) {
                     const gStartFmt = formatExactTimeIst(gStartMs, year, month, day);
                     const gEndFmt = formatExactTimeIst(gEndMs, year, month, day);
-                    gandantaText = `ഗണ്ഡാന്ത സമയം, ${gStartFmt.dayPrefix}${gStartFmt.timeText}, മുതൽ. അവസാനം, ${gEndFmt.dayPrefix}${gEndFmt.timeText}, വരെ ആണ്.`;
+                    gandantaText = `ഗണ്ഡാന്ത സമയം, ${gStartFmt.dayPrefix}${gStartFmt.timeText}, മുതൽ. അവസാനം, ${gEndFmt.dayPrefix}${gEndFmt.timeText}, വരെ ആണ്. ഗണ്ഡാന്ത ദോഷം എന്നാൽ, നക്ഷത്ര-രാശി സന്ധിയിലെ മാറ്റസമയമാണ്. ഈ നേരത്ത്, പ്രധാന കാര്യങ്ങൾ, ശ്രദ്ധയോടെ ചെയ്യുക.`;
                     break;
                 }
             }
 
+            // പഞ്ചക ദോഷം + ലഘു വിവരണം
             const panchakaRem = ((tithiIdx + 1) + weekdayNum + (nakIdx + 1) + (moonRashiIdx + 1)) % 9;
-            const panchakaMap: { [key: number]: string } = {
-                1: "മൃത്യു പഞ്ചക ദോഷം",
-                2: "അഗ്നി പഞ്ചക ദോഷം",
-                4: "രാജ പഞ്ചക ദോഷം",
-                6: "ചോര പഞ്ചക ദോഷം",
-                8: "രോഗ പഞ്ചക ദോഷം"
+            const panchakaDetailMap: { [key: number]: string } = {
+                1: "മൃത്യു പഞ്ചക ദോഷം. യാത്രകളിലും, ആരോഗ്യ കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.",
+                2: "അഗ്നി പഞ്ചക ദോഷം. ചൂട്, വൈദ്യുതി, അഗ്നി എന്നിവയിൽ, കരുതൽ വേണം.",
+                4: "രാജ പഞ്ചക ദോഷം. ഭരണപരവും, ഔദ്യോഗികവുമായ, കാര്യങ്ങളിൽ, ശ്രദ്ധിക്കുക.",
+                6: "ചോര പഞ്ചക ദോഷം. സാമ്പത്തിക ഇടപാടുകളിലും, വിലപ്പെട്ട വസ്തുക്കളിലും, ജാഗ്രത വേണം.",
+                8: "രോഗ പഞ്ചക ദോഷം. ആരോഗ്യ കാര്യങ്ങളിലും, വിശ്രമത്തിലും, ശ്രദ്ധ പാലിക്കുക."
             };
-            if (panchakaMap[panchakaRem]) {
-                panchakaText = `ഇന്ന്, ${panchakaMap[panchakaRem]}, ഉള്ളതിനാൽ, ശ്രദ്ധിക്കുക.`;
+            if (panchakaDetailMap[panchakaRem]) {
+                panchakaText = `ഇന്ന്, ${panchakaDetailMap[panchakaRem]}`;
             }
         } else {
             const nakshatraMal = freeAstro.nakshatraMal || "ലഭ്യമല്ല";
             nakshatraDetailText = `ഇന്നത്തെ നക്ഷത്രം, ${nakshatraMal} ആണ്.`;
             if (freeAstro.tithiMal) {
-                tithiDetailText = `തിഥി, ${freeAstro.tithiMal}.`;
+                tithiDetailText = `ഇന്നത്തെ തിഥി, ${freeAstro.tithiMal} തിഥി.`;
                 const foundTIdx = tithiListMal.indexOf(freeAstro.tithiMal);
                 if (foundTIdx !== -1) {
                     activeTithiIdx = foundTIdx;
-                    pakshamText = foundTIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+                    pakshamText = foundTIdx < 15 ? "ഇന്ന് വെളുത്ത പക്ഷം." : "ഇന്ന് കറുത്ത പക്ഷം.";
                 }
             }
 
@@ -1393,7 +1432,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                     : (Math.floor((foundNIdx * (360 / 27)) / 30) % 12);
                 const estRashiName = rashiListMal[estMoonRashiIdx];
                 const estRashiStars = rashiStarsWithPadaMap[estMoonRashiIdx] || "";
-                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, ${estRashiStars}, എന്ന ${estRashiName}ക്കൂർ, ആണ്.`;
+                moonRashiText = `ഇന്നത്തെ ചന്ദ്രരാശി, അഥവാ കൂറ്, ${estRashiName} ആണ്. ചന്ദ്രൻ ഈ രാശിയിലൂടെ, സഞ്ചരിക്കുന്ന സമയത്തെ, കൂറാണ് ഇത്. ${estRashiName}ക്കൂറിൽ വരുന്ന നക്ഷത്രങ്ങൾ, ${estRashiStars}, എന്നിവയാണ്.`;
                 if (rashiLordMap[estMoonRashiIdx]) {
                     rashiLordText = `ഇന്നത്തെ രാശ്യാധിപൻ, ${rashiLordMap[estMoonRashiIdx]}, ആണ്.`;
                 }
@@ -1403,7 +1442,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
                 const anandadiName = anandadiYogaTable[dayIndex]?.[foundNIdx] || "";
                 if (anandadiName) {
-                    anandadiText = `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
+                    const anandadiBrief = anandadiBriefMap[anandadiName] || "";
+                    anandadiText = anandadiBrief
+                        ? `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്. ${anandadiBrief}`
+                        : `ഇന്ന്, ആനന്ദാദി യോഗപ്രകാരം, ${anandadiName}, ആണ്.`;
                 }
                 extraYogasText = buildSpecialYogasSpeech(dayIndex, foundNIdx);
             }
