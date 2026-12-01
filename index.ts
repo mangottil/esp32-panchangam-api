@@ -225,7 +225,6 @@ function numberToMalayalam(n: number): string {
     return String(val);
 }
 
-// ശരിയായ മലയാളം ക്രമസംഖ്യാ രൂപം: പത്താം തിയ്യതി, പന്ത്രണ്ടാം തിയ്യതി, ഇരുപത്തിരണ്ടാം തിയ്യതി
 const ordinalMalMap: { [key: number]: string } = {
     1: "ഒന്നാം", 2: "രണ്ടാം", 3: "മൂന്നാം", 4: "നാലാം", 5: "അഞ്ചാം",
     6: "ആറാം", 7: "ഏഴാം", 8: "എട്ടാം", 9: "ഒൻപതാം", 10: "പത്താം",
@@ -324,10 +323,11 @@ function formatTimeSpoken(timeStr: string): string {
     }
 }
 
+// UTC മില്ലിസെക്കൻഡിനെ ഇന്ത്യൻ സ്റ്റാൻഡേർഡ് ടൈം (+5:30) ആക്കി ശാസ്ത്രീയമായി തീയതിയും സമയവും രൂപപ്പെടുത്തുന്നു
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
     const roundedUtcMs = Math.round(utcMs / 60000) * 60000;
-    const istMs = roundedUtcMs + (5.5 * 3600 * 1000);
-    const d = new Date(istMs);
+    const istOffsetMs = 5.5 * 3600 * 1000;
+    const d = new Date(roundedUtcMs + istOffsetMs);
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
     const h = d.getUTCHours();
@@ -387,7 +387,7 @@ function minsToTime(m: number): string {
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
-// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 74 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ സൂക്ഷിക്കുന്ന ഫിൽട്ടർ (പദങ്ങൾ മുറിയാതെ, TTS ഇടവേള സഹിതം)
+// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 74 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ സൂക്ഷിക്കുന്ന ഫിൽട്ടർ
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 74): string {
     const tokens = text.split(/([,.])/);
     let result = "";
@@ -418,7 +418,7 @@ function enforceEsp32ChunkLimit(text: string, maxBytes: number = 74): string {
     return result;
 }
 
-// വിശേഷ യോഗങ്ങൾ (ഉണ്ടെങ്കിൽ മാത്രം — ലളിതമായ ഗുണ/ദോഷ/നക്ഷത്ര വിവരണം)
+// വിശേഷ യോഗങ്ങൾ
 function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     const parts: string[] = [];
 
@@ -700,7 +700,7 @@ function findCrossingMs(
 ): number {
     if (series.length === 0) return refMs;
     const stepMs = 15 * 60 * 1000;
-    const maxHours = 48;
+    const maxHours = 36;
     let tPrev = refMs;
     let dPrev = ((getValueAtMs(series, tPrev) - targetDeg + 180) % 360 + 360) % 360 - 180;
 
@@ -828,6 +828,7 @@ async function queryNasaHorizonsForCoord(
     return { moonSeries, sunSeries, moonRiseSetEvents, sunRiseSetEvents, planetDatabase };
 }
 
+// ഇന്നലെ, ഇന്ന്, നാളെ എന്നിവയ്ക്കുള്ള വേഗതയേറിയ 3-ദിവസ NASA Horizons വിൻഡോ (-36h മുതൽ +48h)
 // പട്ടരുപറമ്പ് (10.9469699, 75.8893691) പ്രാഥമികമായി; ലഭ്യമല്ലെങ്കിൽ വട്ടത്താണി (10.9225, 75.9280) ഫാൾബാക്ക്
 async function fetchNasaPanchangData(
     year: number,
@@ -837,8 +838,8 @@ async function fetchNasaPanchangData(
     lng: number = 75.8893691
 ) {
     const defaultSunriseUtcMs = Date.UTC(year, month - 1, day, 0, 30, 0);
-    const startDateStr = formatDateStr(defaultSunriseUtcMs - 48 * 3600 * 1000);
-    const stopDateStr = formatDateStr(defaultSunriseUtcMs + 72 * 3600 * 1000);
+    const startDateStr = formatDateStr(defaultSunriseUtcMs - 36 * 3600 * 1000);
+    const stopDateStr = formatDateStr(defaultSunriseUtcMs + 48 * 3600 * 1000);
 
     let ephemBundle = await queryNasaHorizonsForCoord(startDateStr, stopDateStr, lat, lng).catch(() => null);
     if (!ephemBundle) {
@@ -903,9 +904,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const lng = 75.8893691;
 
         const nowUtcMs = Date.now();
-        const dayStartUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0) - (5.5 * 3600 * 1000);
+        const istOffsetMs = 5.5 * 3600 * 1000;
+        const dayStartUtcMs = Date.UTC(year, month - 1, day, 0, 0, 0) - istOffsetMs;
         const dayEndUtcMs = dayStartUtcMs + (24 * 3600 * 1000);
-        const fallbackWeekdayNum = new Date(dayStartUtcMs + (5.5 * 3600 * 1000)).getUTCDay() + 1;
+        const fallbackWeekdayNum = new Date(dayStartUtcMs + istOffsetMs).getUTCDay() + 1;
 
         const [astroResponse, nasaData] = await Promise.all([
             axios.post("https://api.freeastroapi.com/api/v2/vedic/panchang", {
@@ -939,11 +941,11 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const rEv = todaySunEvents.find((e) => e.type === 'r');
             const sEv = todaySunEvents.find((e) => e.type === 's');
             if (rEv) {
-                const dIst = new Date(rEv.utcMs + (5.5 * 3600 * 1000));
+                const dIst = new Date(rEv.utcMs + istOffsetMs);
                 nasaSunriseHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
             if (sEv) {
-                const dIst = new Date(sEv.utcMs + (5.5 * 3600 * 1000));
+                const dIst = new Date(sEv.utcMs + istOffsetMs);
                 nasaSunsetHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
         }
@@ -1005,7 +1007,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             brahmaEndRaw = minsToTime(brahmaEndMin);
 
             if (nasaData && nasaData.moonSeries.length > 0) {
-                const middayUtcMs = Date.UTC(year, month - 1, day, 12, 0, 0) - (5.5 * 3600 * 1000);
+                const middayUtcMs = Date.UTC(year, month - 1, day, 12, 0, 0) - istOffsetMs;
                 const moonDecl = getDeclinationAtMs(nasaData.moonSeries, middayUtcMs);
                 const sunDecl = nasaData.sunSeries.length > 0 ? getDeclinationAtMs(nasaData.sunSeries, middayUtcMs) : 0;
                 const equatorDiffDeg = moonDecl - sunDecl;
@@ -1073,7 +1075,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             rithuText = `ഇന്നത്തെ ഋതു, ${rithuName}, ആണ്.`;
         } else if (nasaData && nasaData.sunSeries.length > 0) {
             const refSolarMs = sunriseRaw && sunriseRaw.includes(':')
-                ? Date.UTC(year, month - 1, day, Number(sunriseRaw.split(':')[0]), Number(sunriseRaw.split(':')[1]), 0) - (5.5 * 3600 * 1000)
+                ? Date.UTC(year, month - 1, day, Number(sunriseRaw.split(':')[0]), Number(sunriseRaw.split(':')[1]), 0) - istOffsetMs
                 : nasaData.defaultSunriseUtcMs;
             const sLon = getValueAtMs(nasaData.sunSeries, refSolarMs);
             const signIdx1to12 = Math.floor(sLon / 30) + 1;
@@ -1157,14 +1159,14 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (sunriseRaw && sunriseRaw.includes(':')) {
                 const parsedSr = parseLooseTimeParts(sunriseRaw);
                 if (parsedSr && !isNaN(parsedSr.h) && !isNaN(parsedSr.m)) {
-                    actualSunriseUtcMs = Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - (5.5 * 3600 * 1000);
+                    actualSunriseUtcMs = Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - istOffsetMs;
                 }
             }
             const actualSunsetUtcMs = (sunsetRaw && sunsetRaw.includes(':'))
                 ? (() => {
                     const parsedSs = parseLooseTimeParts(sunsetRaw);
                     if (parsedSs && !isNaN(parsedSs.h) && !isNaN(parsedSs.m)) {
-                        return Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - (5.5 * 3600 * 1000);
+                        return Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - istOffsetMs;
                     }
                     return actualSunriseUtcMs + 12 * 3600 * 1000;
                 })()
