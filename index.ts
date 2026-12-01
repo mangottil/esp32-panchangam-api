@@ -201,15 +201,45 @@ const numToMal: { [key: number]: string } = {
     80: "എൺപത്", 90: "തൊണ്ണൂറ്", 100: "നൂറ്"
 };
 
+const tensPrefixMal: { [key: number]: string } = {
+    20: "ഇരുപത്തി",
+    30: "മുപ്പത്തി",
+    40: "നാൽപത്തി",
+    50: "അമ്പത്തി",
+    60: "അറുപത്തി",
+    70: "എഴുപത്തി",
+    80: "എൺപത്തി",
+    90: "തൊണ്ണൂറ്റി"
+};
+
 function numberToMalayalam(n: number): string {
     const val = Math.max(0, Math.floor(Number(n) || 0));
     if (numToMal[val]) return numToMal[val];
     if (val > 20 && val < 100) {
         const tens = Math.floor(val / 10) * 10;
         const units = val % 10;
-        return units === 0 ? numToMal[tens] : `${numToMal[tens]}ത്തി ${numToMal[units]}`;
+        if (units === 0) return numToMal[tens];
+        const prefix = tensPrefixMal[tens] || numToMal[tens];
+        return `${prefix}${numToMal[units]}`;
     }
     return String(val);
+}
+
+// ശരിയായ മലയാളം ക്രമസംഖ്യാ രൂപം: പത്താം തിയ്യതി, പന്ത്രണ്ടാം തിയ്യതി, ഇരുപത്തിരണ്ടാം തിയ്യതി
+const ordinalMalMap: { [key: number]: string } = {
+    1: "ഒന്നാം", 2: "രണ്ടാം", 3: "മൂന്നാം", 4: "നാലാം", 5: "അഞ്ചാം",
+    6: "ആറാം", 7: "ഏഴാം", 8: "എട്ടാം", 9: "ഒൻപതാം", 10: "പത്താം",
+    11: "പതിനൊന്നാം", 12: "പന്ത്രണ്ടാം", 13: "പതിമൂന്നാം", 14: "പതിനാലാം", 15: "പതിനഞ്ചാം",
+    16: "പതിനാറാം", 17: "പതിനേഴാം", 18: "പതിനെട്ടാം", 19: "പത്തൊൻപതാം", 20: "ഇരുപതാം",
+    21: "ഇരുപത്തിയൊന്നാം", 22: "ഇരുപത്തിരണ്ടാം", 23: "ഇരുപത്തിമൂന്നാം", 24: "ഇരുപത്തിനാലാം", 25: "ഇരുപത്തിയഞ്ചാം",
+    26: "ഇരുപത്തിയാറാം", 27: "ഇരുപത്തിയേഴാം", 28: "ഇരുപത്തിയെട്ടാം", 29: "ഇരുപത്തിയൊൻപതാം", 30: "മുപ്പതാം",
+    31: "മുപ്പത്തിയൊന്നാം", 32: "മുപ്പത്തിരണ്ടാം"
+};
+
+function formatMalayalamOrdinalDate(dayNum: number): string {
+    const d = Math.max(1, Math.floor(Number(dayNum) || 1));
+    const ord = ordinalMalMap[d] || `${numberToMalayalam(d)}ാം`;
+    return `${ord} തിയ്യതി`;
 }
 
 // സമയവിഭജന നിയമം:
@@ -283,10 +313,14 @@ function formatTimeSpoken(timeStr: string): string {
     if (m === 0) {
         return `${period}${hWord} മണി`;
     } else if (m === 30) {
-        return `${period}${h12 === 12 ? 'പന്ത്രണ്ടര' : hWord + 'ര'}`;
+        const halfWords: { [key: number]: string } = {
+            1: "ഒന്നര", 2: "രണ്ടര", 3: "മൂന്നര", 4: "നാലര", 5: "അഞ്ചര", 6: "ആറര",
+            7: "ഏഴര", 8: "എട്ടര", 9: "ഒൻപതര", 10: "പത്തര", 11: "പതിനൊന്നര", 12: "പന്ത്രണ്ടര"
+        };
+        return `${period}${halfWords[h12] || `${hWord} മണി, മുപ്പത് മിനിറ്റ്`}`;
     } else {
         const mWord = numberToMalayalam(m);
-        return `${period}${h12} മണി, ${mWord} മിനിറ്റ്`;
+        return `${period}${hWord} മണി, ${mWord} മിനിറ്റ്`;
     }
 }
 
@@ -311,8 +345,7 @@ function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: stri
         : `${period}${hWord} മണി, ${mWord} മിനിറ്റ്`;
 
     const monthName = malGregorianMonthMap[m] || String(m);
-    const dayWord = numberToMalayalam(day);
-    const dateText = `${monthName} ${dayWord} ആം തീയതി`;
+    const dateText = `${monthName} ${formatMalayalamOrdinalDate(day)}`;
 
     return {
         dateText,
@@ -1029,7 +1062,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 kollaVarsham = year - 824;
             }
 
-            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${numberToMalayalam(solarDate)}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${numberToMalayalam(solarDate)} ആം തീയതി.`;
+            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth}, ${formatMalayalamOrdinalDate(solarDate)}.`;
 
             const totalSunDegrees = ((sunSignId - 1) * 30) + sunDegree;
             const nakshatraIndex = Math.floor(totalSunDegrees / 13.3333) % 27;
@@ -1050,7 +1083,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const solarDate = Math.floor(degInSign) + 1;
             let kollaVarsham = year - 825;
             if (month > 8 || (month === 8 && day >= 17)) kollaVarsham = year - 824;
-            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${numberToMalayalam(solarDate)}ആം തീയതി. തമിഴ് മാസം, ${tamMonth}, ${numberToMalayalam(solarDate)} ആം തീയതി.`;
+            malMonthText = `കൊല്ലവർഷം ${numberToMalayalam(kollaVarsham)} ${malMonth} മാസം, ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth}, ${formatMalayalamOrdinalDate(solarDate)}.`;
             const nakIdxSolar = Math.floor(sLon / (360 / 27)) % 27;
             njattuvelaText = `ഇന്നത്തെ ഞാറ്റുവേല, ${njattuvelaList[nakIdxSolar] || "തിരുവാതിര"}, ഞാറ്റുവേലയാണ്.`;
             rithuText = `ഇന്നത്തെ ഋതു, ${rithuMap[signIdx1to12] || "വസന്ത ഋതു"}, ആണ്.`;
@@ -1073,7 +1106,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const dMins = dayLengthMins % 60;
             const hWord = numberToMalayalam(dHours);
             const mWord = numberToMalayalam(dMins);
-            dinamanamText = `ഇന്നത്തെ ദിനമാനം, അഥവാ പകലൻ്റെ ദൈർഘ്യം, ${hWord} മണിക്കൂർ, ${mWord} മിനിറ്റ്, ആണ്.`;
+            dinamanamText = `ഇന്നത്തെ ദിനമാനം, അഥവാ പകലിന്റെ ദൈർഘ്യം, ${hWord} മണിക്കൂർ, ${mWord} മിനിറ്റ്, ആണ്.`;
         }
 
         const brahmaText = (!brahmaStartRaw || brahmaStartRaw === "ലഭ്യമല്ല") ? "" : `ഇന്നത്തെ ബ്രാഹ്മ മുഹൂർത്തം, ${formatTimeSpoken(brahmaStartRaw)}, മുതൽ, ${formatTimeSpoken(brahmaEndRaw)}, വരെ ആണ്.`;
@@ -1171,8 +1204,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 const tStartFmt = formatDateAndTimeIst(tithiStartMs);
                 const tEndFmt = formatDateAndTimeIst(tithiEndMs);
 
-                // മാറ്റം നടക്കുന്നതിനുമുമ്പ് (nowUtcMs < tithiEndMs) രണ്ട് തിഥികൾ വരുന്നുണ്ടെങ്കിൽ അടുത്തതിന്റെയും വിവരം പറയും;
-                // മാറ്റം കഴിഞ്ഞതിനുശേഷം (nowUtcMs >= tithiEndMs) നിലവിലുള്ള തിഥിയുടെ ആരംഭവും അവസാനവും മാത്രം പറയും.
                 if (!isTithiTransitionPassed && nowUtcMs < tithiEndMs && tithiEndMs <= dayEndUtcMs) {
                     const nextTithiIdx = (tithiIdx + 1) % 30;
                     const nextTithiNameMal = tithiListMal[nextTithiIdx] || "ദ്വിതീയ";
@@ -1220,8 +1251,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const nStartFmt = formatDateAndTimeIst(nakStartMs);
             const nEndFmt = formatDateAndTimeIst(nakEndMs);
 
-            // ഉദയാൽപരം നിയമം: ആദ്യത്തെ നക്ഷത്രത്തിന് (മാറ്റം സംഭവിക്കുന്നതിനുമുമ്പ് അല്ലെങ്കിൽ ഉദയം മുതൽ അസ്തമയം വരെ നിൽക്കുന്ന സാഹചര്യത്തിൽ) മാത്രം പറയും;
-            // മാറ്റം കഴിഞ്ഞ് തുടങ്ങുന്ന രണ്ടാമത്തെ നക്ഷത്രത്തിന് ഉദയാൽപരം പറയില്ല.
             const spansSunriseToSunset = nakStartMs <= actualSunriseUtcMs && nakEndMs >= actualSunsetUtcMs;
             const shouldIncludeUdayalparam = !isNakTransitionPassed && (nakEndMs <= dayEndUtcMs || spansSunriseToSunset);
             const udayalparamText = shouldIncludeUdayalparam ? formatUdayalparamNazhika(actualSunriseUtcMs, nakEndMs) : "";
@@ -1364,7 +1393,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             chandrabalamText = ct.chandrabalamText;
             tarabalamText = ct.tarabalamText;
 
-            // H. അമൃതകാലം & വർജ്ജ്യം (നിലവിലെ നക്ഷത്ര അനുസരിച്ച്)
+            // H. അമൃതകാലം & വർജ്ജ്യം (രണ്ട് 'ജ' ചേർത്ത് ശരിയായ മലയാളം അക്ഷരശുദ്ധിയോടെ)
             const nakDurationMs = Math.max(60000, nakEndMs - nakStartMs);
             const nextNakIdx = (nakIdx + 1) % 27;
             const nextNakEndMs = findCrossingMs(nasaData.moonSeries, nakEndMs + 60000, ((nextNakIdx + 1) * nakSpan) % 360, 'forward');
@@ -1554,7 +1583,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         }
 
         // ==========================================
-        // 3. സമ്പൂർണ്ണ സോർട്ടിംഗ് & അനൗൺസ്മെൻ്റ് ഘടന
+        // 3. സമ്പൂർണ്ണ സോർട്ടിംഗ് & അനൗൺസ്മെന്റ് ഘടന
         // ==========================================
         const sections = [
             `${malMonthText} ഇന്നത്തെ, സമ്പൂർണ്ണ പഞ്ചാംഗം. ${rithuText} ${ayanamText} ${njattuvelaText} ${sankrantiText}`,
