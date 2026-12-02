@@ -162,68 +162,35 @@ const anandadiYogaTable: string[][] = [
 ];
 
 const anandadiBriefMap: { [key: string]: string } = {
-    "ആനന്ദയോഗം": "സന്തോഷവും, അനുകൂല ഫലങ്ങളും നൽകുന്ന നല്ല യോഗമാണ്.",
-    "കാലദണ്ഡയോഗം": "തിടുക്കവും, പ്രയാസങ്ങളും ഉണ്ടാകാൻ ഇടയുള്ളതിനാൽ, കരുതലോടെ നീങ്ങുക.",
-    "ധൂമ്രയോഗം": "ചെറിയ മങ്ങലുകളോ, അലച്ചിലോ വരാവുന്ന യോഗമാണ്, ശ്രദ്ധിക്കുക.",
-    "പ്രജാപതിയോഗം": "കുടുംബ കാര്യങ്ങൾക്കും, പുതിയ തുടക്കങ്ങൾക്കും, നല്ല പിന്തുണ നൽകും.",
-    "സൗമ്യയോഗം": "ശാന്തതയും, സൗഹാർദ്ദവും, അനുകൂലതയും, നൽകുന്ന യോഗമാണ്.",
-    "ധ്വാങ്ക്ഷയോഗം": "മനഃക്ലേശമോ, അസ്വസ്ഥതയോ, ഉണ്ടാകാമെന്നതിനാൽ, ശാന്തത പാലിക്കുക.",
-    "ധ്വജയോഗം": "മുന്നേറ്റവും, നേട്ടങ്ങളും, നൽകുന്ന ശുഭയോഗമാണ്.",
-    "ശ്രീവത്സയോഗം": "ഐശ്വര്യവും, സന്തോഷവും, നൽകുന്ന നല്ല യോഗമാണ്.",
-    "വജ്രയോഗം": "ഉറപ്പും, കരുത്തും, നൽകുന്ന യോഗമാണ്, ശ്രദ്ധയോടെ പ്രവർത്തിക്കുക.",
-    "മുദ്ഗരയോഗം": "കഠിനാധ്വാനത്തിലൂടെ, ഫലം കാണുന്ന യോഗമാണ്.",
-    "ഛത്രയോഗം": "സംരക്ഷണവും, മാനസിക ബലവും, നൽകുന്ന നല്ല യോഗമാണ്.",
-    "മിത്രയോഗം": "സൗഹൃദവും, സഹകരണവും, ലഭിക്കുന്ന നല്ല യോഗമാണ്.",
-    "മാനസയോഗം": "മനസ്സിന് സന്തോഷവും, വ്യക്തതയും, നൽകുന്ന യോഗമാണ്.",
-    "പദ്മയോഗം": "ശുഭഫലങ്ങളും, ഐശ്വര്യവും, നൽകുന്ന യോഗമാണ്.",
-    "ലുമ്പകയോഗം": "ചെറിയ തടസ്സങ്ങൾ വരാവുന്ന യോഗമാണ്, ജാഗ്രത പാലിക്കുക.",
-    "ഉത്പാതയോഗം": "ചെറിയ തടസ്സങ്ങളോ, മാറ്റങ്ങളോ ഉണ്ടാകാമെന്നതിനാൽ, ശ്രദ്ധയോടെ നീങ്ങുക.",
-    "മൃത്യുയോഗം": "പ്രധാന നീക്കങ്ങളിൽ, ജാഗ്രത പാലിക്കേണ്ട യോഗമാണ്.",
-    "കാണയോഗം": "ചെറിയ അസ്വസ്ഥതകൾ വരാവുന്ന യോഗമാണ്, സൂക്ഷിക്കുക.",
-    "സിദ്ധിയോഗം": "കാര്യവിജയവും, പൂർത്തീകരണവും, നൽകുന്ന നല്ല യോഗമാണ്.",
-    "ശുഭയോഗം": "മംഗളകാര്യങ്ങൾക്ക്, അനുകൂലമായ നല്ല യോഗമാണ്.",
-    "അമൃതയോഗം": "ഏറ്റവും നല്ല ഫലങ്ങൾ നൽകുന്ന, വിശേഷ യോഗമാണ്.",
+    "ആനന്ദയോഗം": "സന്തോഷവും അനുകൂല ഫലവും നൽകുന്ന നല്ല യോഗം.",
+    "കാലദണ്ഡയോഗം": "തിടുക്കവും പ്രയാസവും ഉണ്ടാകാൻ ഇടയുള്ളതിനാൽ കരുതലോടെ നീങ്ങുക.",
+    "ധൂമ്രയോഗം": "ചെറിയ മങ്ങലുകളോ അലച്ചിലോ വരാവുന്ന യോഗം, ശ്രദ്ധിക്കുക.",
+    "പ്രജാപതിയോഗം": "കുടുംബ കാര്യങ്ങൾക്കും പുതിയ തുടക്കങ്ങൾക്കും നല്ല പിന്തുണ.",
+    "സൗമ്യയോഗം": "ശാന്തതയും സൗഹാർദ്ദവും അനുകൂലതയും നൽകുന്ന യോഗം.",
+    "ധ്വാങ്ക്ഷയോഗം": "മനഃക്ലേശമോ അസ്വസ്ഥതയോ ഉണ്ടാകാമെന്നതിനാൽ ശാന്തത പാലിക്കുക.",
+    "ധ്വജയോഗം": "മുന്നേറ്റവും നേട്ടങ്ങളും നൽകുന്ന ശുഭയോഗം.",
+    "ശ്രീവത്സയോഗം": "ഐശ്വര്യവും സന്തോഷവും നൽകുന്ന നല്ല യോഗം.",
+    "വജ്രയോഗം": "ഉറപ്പും കരുത്തും നൽകുന്ന യോഗം, ശ്രദ്ധയോടെ പ്രവർത്തിക്കുക.",
+    "മുദ്ഗരയോഗം": "കഠിനാധ്വാനത്തിലൂടെ ഫലം കാണുന്ന യോഗം.",
+    "ഛത്രയോഗം": "സംരക്ഷണവും മാനസിക ബലവും നൽകുന്ന നല്ല യോഗം.",
+    "മിത്രയോഗം": "സൗഹൃദവും സഹകരണവും ലഭിക്കുന്ന നല്ല യോഗം.",
+    "മാനസയോഗം": "മനസ്സിന് സന്തോഷവും വ്യക്തതയും നൽകുന്ന യോഗം.",
+    "പദ്മയോഗം": "ശുഭഫലങ്ങളും ഐശ്വര്യവും നൽകുന്ന യോഗം.",
+    "ലുമ്പകയോഗം": "ചെറിയ തടസ്സങ്ങൾ വരാവുന്ന യോഗം, ജാഗ്രത പാലിക്കുക.",
+    "ഉത്പാതയോഗം": "ചെറിയ തടസ്സങ്ങളോ മാറ്റങ്ങളോ ഉണ്ടാകാമെന്നതിനാൽ ശ്രദ്ധിക്കുക.",
+    "മൃത്യുയോഗം": "പ്രധാന നീക്കങ്ങളിൽ ജാഗ്രത പാലിക്കേണ്ട യോഗം.",
+    "കാണയോഗം": "ചെറിയ അസ്വസ്ഥതകൾ വരാവുന്ന യോഗം, സൂക്ഷിക്കുക.",
+    "സിദ്ധിയോഗം": "കാര്യവിജയവും പൂർത്തീകരണവും നൽകുന്ന നല്ല യോഗം.",
+    "ശുഭയോഗം": "മംഗളകാര്യങ്ങൾക്ക് അനുകൂലമായ നല്ല യോഗം.",
+    "അമൃതയോഗം": "ഏറ്റവും നല്ല ഫലങ്ങൾ നൽകുന്ന വിശേഷ യോഗം.",
     "മുസലയോഗം": "ശ്രമഭാരം കൂടുതലായി തോന്നാം, കരുതലോടെ പ്രവർത്തിക്കുക.",
-    "ഗദയോഗം": "ജാഗ്രതയോടെയും, നിയന്ത്രണത്തോടെയും, മുന്നോട്ട് പോകുക.",
-    "മാതംഗയോഗം": "പ്രൗഢിയും, ഉയർച്ചയും, നൽകുന്ന നല്ല യോഗമാണ്.",
-    "രാക്ഷസയോഗം": "തർക്കങ്ങളും, പിരിമുറുക്കവും, ഒഴിവാക്കി, ശാന്തത പാലിക്കുക.",
-    "ചരയോഗം": "യാത്രകൾക്കും, മാറ്റങ്ങൾക്കും, അനുകൂലമായ യോഗമാണ്.",
-    "സ്ഥിരയോഗം": "സ്ഥിരമായ നേട്ടങ്ങൾക്കും, അടിത്തറയ്ക്കും, നല്ല യോഗമാണ്.",
-    "പ്രവർദ്ധയോഗം": "വളർച്ചയും, പുരോഗതിയും, നൽകുന്ന നല്ല യോഗമാണ്."
+    "ഗദയോഗം": "ജാഗ്രതയോടെയും നിയന്ത്രണത്തോടെയും മുന്നോട്ട് പോകുക.",
+    "മാതംഗയോഗം": "പ്രൗഢിയും ഉയർച്ചയും നൽകുന്ന നല്ല യോഗം.",
+    "രാക്ഷസയോഗം": "തർക്കങ്ങളും പിരിമുറുക്കവും ഒഴിവാക്കി ശാന്തത പാലിക്കുക.",
+    "ചരയോഗം": "യാത്രകൾക്കും മാറ്റങ്ങൾക്കും അനുകൂലമായ യോഗം.",
+    "സ്ഥിരയോഗം": "സ്ഥിരമായ നേട്ടങ്ങൾക്കും അടിത്തറയ്ക്കും നല്ല യോഗം.",
+    "പ്രവർദ്ധയോഗം": "വളർച്ചയും പുരോഗതിയും നൽകുന്ന നല്ല യോഗം."
 };
-
-const numToMal: { [key: number]: string } = {
-    0: "പൂജ്യം", 1: "ഒന്ന്", 2: "രണ്ട്", 3: "മൂന്ന്", 4: "നാല്", 5: "അഞ്ച്",
-    6: "ആറ്", 7: "ഏഴ്", 8: "എട്ട്", 9: "ഒൻപത്", 10: "പത്ത്",
-    11: "പതിനൊന്ന്", 12: "പന്ത്രണ്ട്", 13: "പതിമൂന്ന്", 14: "പതിനാല്", 15: "പതിനഞ്ച്",
-    16: "പതിനാറ്", 17: "പതിനേഴ്", 18: "പതിനെട്ട്", 19: "പത്തൊൻപത്", 20: "ഇരുപത്",
-    30: "മുപ്പത്", 40: "നാൽപത്", 50: "അമ്പത്", 60: "അറുപത്", 70: "എഴുപത്",
-    80: "എൺപത്", 90: "തൊണ്ണൂറ്", 100: "നൂറ്"
-};
-
-const tensPrefixMal: { [key: number]: string } = {
-    20: "ഇരുപത്തി",
-    30: "മുപ്പത്തി",
-    40: "നാൽപത്തി",
-    50: "അമ്പത്തി",
-    60: "അറുപത്തി",
-    70: "എഴുപത്തി",
-    80: "എൺപത്തി",
-    90: "തൊണ്ണൂറ്റി"
-};
-
-function numberToMalayalam(n: number): string {
-    const val = Math.max(0, Math.floor(Number(n) || 0));
-    if (numToMal[val]) return numToMal[val];
-    if (val > 20 && val < 100) {
-        const tens = Math.floor(val / 10) * 10;
-        const units = val % 10;
-        if (units === 0) return numToMal[tens];
-        const prefix = tensPrefixMal[tens] || numToMal[tens];
-        return `${prefix}${numToMal[units]}`;
-    }
-    return String(val);
-}
 
 // ന്യൂമറിക്കൽ തിയ്യതി ഫോർമാറ്റ് (ബൈറ്റ് ലാഭത്തിനും TTS വ്യക്തതയ്ക്കും: 2-ാം തിയ്യതി, 16-ാം തിയ്യതി)
 function formatMalayalamOrdinalDate(dayNum: number): string {
@@ -331,6 +298,15 @@ function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: stri
     };
 }
 
+function formatDateRangeIst(startUtcMs: number, endUtcMs: number): string {
+    const sFmt = formatDateAndTimeIst(startUtcMs);
+    const eFmt = formatDateAndTimeIst(endUtcMs);
+    if (sFmt.dateText === eFmt.dateText) {
+        return `${sFmt.dateText}, ${sFmt.timeText} മുതൽ ${eFmt.timeText} വരെ`;
+    }
+    return `${sFmt.fullText} മുതൽ ${eFmt.fullText} വരെ`;
+}
+
 function formatUdayalparamNazhika(sunriseUtcMs: number, endUtcMs: number): string {
     const diffMins = (endUtcMs - sunriseUtcMs) / 60000.0;
     if (diffMins <= 0 || diffMins >= 1440) return "";
@@ -402,7 +378,7 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && amritaSiddhiMap[dayIndex] === nakIdx) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`അമൃതസിദ്ധയോഗം. പുതിയ കാര്യങ്ങൾ തുടങ്ങാനും, വിജയം നേടാനും, നല്ല യോഗമാണിത്. മനസ്സമാധാനവും, ശുഭഫലവും നൽകും. ${nakName} നക്ഷത്രക്കാർക്കും, അനുകൂല നാളുകൾക്കും, വിശേഷ ഗുണമുണ്ട്.`);
+        parts.push(`അമൃതസിദ്ധയോഗം. പുതിയ കാര്യങ്ങൾക്ക് നല്ല യോഗം, ${nakName} നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
     }
 
     const siddhaMap: { [key: number]: number[] } = {
@@ -416,7 +392,7 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && (siddhaMap[dayIndex] || []).includes(nakIdx) && amritaSiddhiMap[dayIndex] !== nakIdx) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`സിദ്ധയോഗം. തുടങ്ങിവെച്ച കാര്യങ്ങൾ, തടസ്സമില്ലാതെ, പൂർത്തിയാക്കാൻ, ബലം നൽകും. സ്ഥിരതയും, കാര്യവിജയവും ഉണ്ടാകും. ${nakName} നക്ഷത്രക്കാർക്ക്, അനുകൂല ഫലം ലഭിക്കും.`);
+        parts.push(`സിദ്ധയോഗം. കാര്യവിജയത്തിന് നല്ല യോഗം, ${nakName} നക്ഷത്രക്കാർക്ക് അനുകൂലം.`);
     }
 
     const sarvarthaMap: { [key: number]: number[] } = {
@@ -430,18 +406,18 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && (sarvarthaMap[dayIndex] || []).includes(nakIdx)) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`സർവ്വാർത്ഥസിദ്ധയോഗം. പലവിധ കാര്യങ്ങളിലും, അനുകൂല ഫലവും, മുന്നേറ്റവും, ലഭിക്കും. പ്രധാന നീക്കങ്ങൾക്ക്, നല്ല പിന്തുണയുണ്ട്. ${nakName} നക്ഷത്രക്കാർക്ക്, ഗുണകരമായ ദിവസമാണിത്.`);
+        parts.push(`സർവ്വാർത്ഥസിദ്ധയോഗം. പ്രധാന കാര്യങ്ങൾക്ക് നല്ല പിന്തുണ, ${nakName} നക്ഷത്രക്കാർക്ക് ഗുണകരം.`);
     }
 
     const raviNaks = [2, 3, 4, 6, 7, 11, 12, 16, 21];
     if (nakIdx !== -1 && (dayIndex === 0 || raviNaks.includes(nakIdx))) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`രവിയോഗം. ആത്മവിശ്വാസവും, വ്യക്തതയും, വർദ്ധിപ്പിക്കുന്ന യോഗമാണിത്. തടസ്സങ്ങൾ നീങ്ങി, മുന്നോട്ട് പോകാൻ സഹായിക്കും. ${nakName} നക്ഷത്രക്കാർക്ക്, നല്ല ബലം നൽകും.`);
+        parts.push(`രവിയോഗം. തടസ്സങ്ങൾ നീങ്ങാൻ നല്ലത്, ${nakName} നക്ഷത്രക്കാർക്ക് ബലം.`);
     }
 
     if (nakIdx === 7 && (dayIndex === 4 || dayIndex === 0)) {
         const label = dayIndex === 4 ? "ഗുരുപുഷ്യയോഗം" : "അമൃതപുഷ്യയോഗം";
-        parts.push(`${label}. ധനവളർച്ചയ്ക്കും, കുടുംബ ഐശ്വര്യത്തിനും, ദീർഘകാല, നേട്ടങ്ങൾക്കും, വളരെ ശ്രേഷ്ഠമാണ്. പൂയം നക്ഷത്രക്കാർക്കും, ശുഭനാളുകൾക്കും, വലിയ ഗുണം ചെയ്യും.`);
+        parts.push(`${label}. ഐശ്വര്യത്തിനും നേട്ടങ്ങൾക്കും ശ്രേഷ്ഠം, പൂയം നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
     }
 
     return parts.join(" ");
@@ -460,11 +436,8 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
 
     const chandrabalamText = [
-        `ചന്ദ്രബല പ്രകാരം, നാലാം കൂറായ, ${r4Stars}, എന്ന ${r4Name}ക്കൂറും, പന്ത്രണ്ടാം കൂറായ, ${r12Stars}, എന്ന ${r12Name}ക്കൂറും, ശ്രദ്ധിക്കുക.`,
-        `ഇവർ, യാത്രകളിലും, സാമ്പത്തിക, ഇടപാടുകളിലും, ജാഗ്രത പാലിക്കുക.`,
-        `അഷ്ടമക്കൂറായ, ${r8Stars}, എന്ന ${r8Name} കൂറുകാർ, തിടുക്കത്തിലുള്ള, തീരുമാനങ്ങൾ, ഒഴിവാക്കുക.`,
-        `പ്രത്യേകിച്ച്, ${ashtamaStars}, നക്ഷത്രക്കാർക്ക്, ചന്ദ്രാഷ്ടമം.`,
-        `ബാക്കിയുള്ള, എല്ലാ കൂറുകാർക്കും, ചന്ദ്രബലം അനുകൂലം.`
+        `ചന്ദ്രബലം. നാലാം കൂറായ ${r4Stars} (${r4Name}), പന്ത്രണ്ടാം കൂറായ ${r12Stars} (${r12Name}) യാത്രകളിലും സാമ്പത്തിക കാര്യങ്ങളിലും ജാഗ്രത.`,
+        `അഷ്ടമക്കൂറായ ${r8Stars} (${r8Name}) തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
     ].join(" ");
 
     const cautionStars: string[] = [];
@@ -474,16 +447,9 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
             cautionStars.push(nakshatraListMal[k]);
         }
     }
-    const tGroup1 = cautionStars.slice(0, 3).join(", ");
-    const tGroup2 = cautionStars.slice(3, 6).join(", ");
-    const tGroup3 = cautionStars.slice(6).join(", ");
+    const allCaution = cautionStars.join(", ");
 
-    const tarabalamText = [
-        `താരാബല പ്രകാരം, ${tGroup1}, നക്ഷത്രക്കാർ, ശ്രദ്ധിക്കുക.`,
-        `കൂടാതെ, ${tGroup2}, നക്ഷത്രക്കാരും, ശ്രദ്ധിക്കുക.`,
-        `അതുപോലെ, ${tGroup3}, നക്ഷത്രക്കാർക്കും, ജാഗ്രത വേണം.`,
-        `ബാക്കിയുള്ള, എല്ലാ നക്ഷത്രക്കാർക്കും, താരാബലം അനുകൂലം.`
-    ].join(" ");
+    const tarabalamText = `താരാബലം. ${allCaution} നക്ഷത്രക്കാർ ശ്രദ്ധിക്കുക. മറ്റുള്ളവർക്ക് അനുകൂലം.`;
 
     return { chandrabalamText, tarabalamText };
 }
@@ -1087,8 +1053,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const brahmaText = (!brahmaStartRaw || brahmaStartRaw === "ലഭ്യമല്ല") ? "" : `ബ്രാഹ്മ മുഹൂർത്തം ${formatTimeSpoken(brahmaStartRaw)} മുതൽ ${formatTimeSpoken(brahmaEndRaw)} വരെ.`;
         const rahuText = !rahuStartRaw ? "രാഹുകാലം ലഭ്യമല്ല." : `രാഹുകാലം ${formatTimeSpoken(rahuStartRaw)} മുതൽ ${formatTimeSpoken(rahuEndRaw)} വരെ. പുതിയ കാര്യങ്ങൾ ആരംഭിക്കുന്നത് ഒഴിവാക്കുക.`;
         const gulikaText = !gulikaStartRaw ? "ഗുളികകാലം ലഭ്യമല്ല." : `ഗുളികകാലം ${formatTimeSpoken(gulikaStartRaw)} മുതൽ ${formatTimeSpoken(gulikaEndRaw)} വരെ. ഗുളികകാലത്ത് ചെയ്യുന്ന കാര്യങ്ങൾ വീണ്ടും ആവർത്തിക്കാനിടയുള്ളതിനാൽ ശ്രദ്ധിക്കുക.`;
-        const yamaText = !yamaStartRaw ? "യമഗണ്ഡകാലം ലഭ്യമല്ല." : `യമഗണ്ഡകാലം ${formatTimeSpoken(yamaStartRaw)} മുതൽ ${formatTimeSpoken(yamaEndRaw)} വരെ. പ്രധാന യാത്രകളും തീരുമാനങ്ങളും കരുതലോടെ ചെയ്യുക.`;
-        const durmuhurthamText = !durmuhurthamStartRaw ? "ദുർമുഹൂർത്തം ലഭ്യമല്ല." : `ദുർമുഹൂർത്തം ${formatTimeSpoken(durmuhurthamStartRaw)} മുതൽ ${formatTimeSpoken(durmuhurthamEndRaw)} വരെ. മംഗളകരമായ കാര്യങ്ങൾക്ക് ഈ സമയം ഒഴിവാക്കുക.`;
+        const yamaText = !yamaStartRaw ? "യമഗണ്ഡകാലം ലഭ്യമല്ല." : `യമഗണ്ഡകാലം ${formatTimeSpoken(yamaStartRaw)} മുതൽ ${formatTimeSpoken(yamaEndRaw)} വരെ. പ്രധാന യാത്രയും തീരുമാനവും കരുതലോടെ ചെയ്യുക.`;
+        const durmuhurthamText = !durmuhurthamStartRaw ? "ദുർമുഹൂർത്തം ലഭ്യമല്ല." : `ദുർമുഹൂർത്തം ${formatTimeSpoken(durmuhurthamStartRaw)} മുതൽ ${formatTimeSpoken(durmuhurthamEndRaw)} വരെ. മംഗളകാര്യങ്ങൾക്ക് ഈ സമയം ഒഴിവാക്കുക.`;
         const abhijitText = !abhijitStartRaw ? "അഭിജിത്ത് മുഹൂർത്തം ലഭ്യമല്ല." : `അഭിജിത്ത് മുഹൂർത്തം ${formatTimeSpoken(abhijitStartRaw)} മുതൽ ${formatTimeSpoken(abhijitEndRaw)} വരെ. പ്രധാന കാര്യങ്ങൾക്ക് വളരെ അനുകൂലമായ ശുഭമുഹൂർത്തമാണിത്.`;
 
         const sunriseText = !sunriseRaw ? "സൂര്യോദയം ലഭ്യമല്ല." : `സൂര്യോദയം ${formatSunTimeSpoken(sunriseRaw, 'sunrise')}.`;
@@ -1176,17 +1142,16 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (nasaData.tithiDiffSeries.length > 0) {
                 const tithiStartMs = findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, tithiIdx * 12.0, 'backward');
                 const tithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, ((tithiIdx + 1) * 12.0) % 360, 'forward');
-                const tStartFmt = formatDateAndTimeIst(tithiStartMs);
-                const tEndFmt = formatDateAndTimeIst(tithiEndMs);
+                const tRange = formatDateRangeIst(tithiStartMs, tithiEndMs);
 
                 if (!isTithiTransitionPassed && nowUtcMs < tithiEndMs && tithiEndMs <= dayEndUtcMs) {
                     const nextTithiIdx = (tithiIdx + 1) % 30;
                     const nextTithiNameMal = tithiListMal[nextTithiIdx] || "ദ്വിതീയ";
                     const nextTithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, tithiEndMs + 60000, ((nextTithiIdx + 1) * 12.0) % 360, 'forward');
-                    const nextTEndFmt = formatDateAndTimeIst(nextTithiEndMs);
-                    tithiDetailText = `തിഥി ${tithiNameMal}, ${tStartFmt.fullText} മുതൽ ${tEndFmt.fullText} വരെ. ശേഷം ${nextTithiNameMal} തിഥി, ${tEndFmt.fullText} മുതൽ ${nextTEndFmt.fullText} വരെ.`;
+                    const nextRange = formatDateRangeIst(tithiEndMs, nextTithiEndMs);
+                    tithiDetailText = `തിഥി ${tithiNameMal}, ${tRange}. ശേഷം ${nextTithiNameMal} തിഥി, ${nextRange}.`;
                 } else {
-                    tithiDetailText = `തിഥി ${tithiNameMal}, ${tStartFmt.fullText} മുതൽ ${tEndFmt.fullText} വരെ.`;
+                    tithiDetailText = `തിഥി ${tithiNameMal}, ${tRange}.`;
                 }
             } else {
                 tithiDetailText = `തിഥി ${tithiNameMal}.`;
@@ -1223,16 +1188,15 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const nakStartMs = findCrossingMs(nasaData.moonSeries, refNakMs, nakIdx * nakSpan, 'backward');
             const nakEndMs = findCrossingMs(nasaData.moonSeries, refNakMs, ((nakIdx + 1) * nakSpan) % 360, 'forward');
-            const nStartFmt = formatDateAndTimeIst(nakStartMs);
-            const nEndFmt = formatDateAndTimeIst(nakEndMs);
+            const nRange = formatDateRangeIst(nakStartMs, nakEndMs);
 
             const spansSunriseToSunset = nakStartMs <= actualSunriseUtcMs && nakEndMs >= actualSunsetUtcMs;
             const shouldIncludeUdayalparam = !isNakTransitionPassed && (nakEndMs <= dayEndUtcMs || spansSunriseToSunset);
             const udayalparamText = shouldIncludeUdayalparam ? formatUdayalparamNazhika(actualSunriseUtcMs, nakEndMs) : "";
 
             const currentNakCore = udayalparamText
-                ? `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}. ${udayalparamText} ${nStartFmt.fullText} മുതൽ ${nEndFmt.fullText} വരെ.`
-                : `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}, ${nStartFmt.fullText} മുതൽ ${nEndFmt.fullText} വരെ.`;
+                ? `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}. ${udayalparamText} ${nRange}.`
+                : `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}, ${nRange}.`;
 
             if (!isNakTransitionPassed && nowUtcMs < nakEndMs && nakEndMs <= dayEndUtcMs) {
                 const nextNakIdx = (nakIdx + 1) % 27;
@@ -1240,9 +1204,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 const nextNakStartLon = (nextNakIdx * nakSpan) % 360;
                 const nextNakStartMs = findCrossingMs(nasaData.moonSeries, nakEndMs - 60000, nextNakStartLon, 'forward');
                 const nextNakEndMs = findCrossingMs(nasaData.moonSeries, nextNakStartMs + 60000, ((nextNakIdx + 1) * nakSpan) % 360, 'forward');
-                const nextNStartFmt = formatDateAndTimeIst(nextNakStartMs);
-                const nextNEndFmt = formatDateAndTimeIst(nextNakEndMs);
-                nakshatraDetailText = `${currentNakCore} ശേഷം ${nextNakNameMal} നക്ഷത്രം, ${nextNStartFmt.fullText} മുതൽ ${nextNEndFmt.fullText} വരെ.`;
+                const nextNRange = formatDateRangeIst(nextNakStartMs, nextNakEndMs);
+                nakshatraDetailText = `${currentNakCore} ശേഷം ${nextNakNameMal} നക്ഷത്രം, ${nextNRange}.`;
             } else {
                 nakshatraDetailText = currentNakCore;
             }
@@ -1294,9 +1257,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (nasaData.yogaSumSeries.length > 0) {
                 const yogaStartMs = findCrossingMs(nasaData.yogaSumSeries, refNakMs, yogaIdx * nakSpan, 'backward');
                 const yogaEndMs = findCrossingMs(nasaData.yogaSumSeries, refNakMs, ((yogaIdx + 1) * nakSpan) % 360, 'forward');
-                const yStartFmt = formatDateAndTimeIst(yogaStartMs);
-                const yEndFmt = formatDateAndTimeIst(yogaEndMs);
-                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}, ${yStartFmt.fullText} മുതൽ ${yEndFmt.fullText} വരെ. നിത്യയോഗം ആ ദിവസത്തെ പൊതുവായ ഫലസൂചന നൽകുന്നു.`;
+                const yRange = formatDateRangeIst(yogaStartMs, yogaEndMs);
+                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}, ${yRange}. ദിവസത്തിന്റെ പൊതുഫലസൂചന നൽകുന്നു.`;
             } else {
                 yogaDetailText = `നിത്യയോഗം ${yogaNameMal}.`;
             }
@@ -1315,29 +1277,28 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (nasaData.tithiDiffSeries.length > 0) {
                 const k1StartMs = findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, karanaIdx1 * 6.0, 'backward');
                 const k1EndMs = findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward');
-                const k1StartFmt = formatDateAndTimeIst(k1StartMs);
-                const k1EndFmt = formatDateAndTimeIst(k1EndMs);
+                const k1Range = formatDateRangeIst(k1StartMs, k1EndMs);
 
                 const karanaIdx2 = (karanaIdx1 + 1) % 60;
                 const karanaName2 = getKaranaLabel(karanaIdx2);
                 const k2EndMs = findCrossingMs(nasaData.tithiDiffSeries, k1EndMs + 60000, ((karanaIdx2 + 1) * 6.0) % 360, 'forward');
-                const k2EndFmt = formatDateAndTimeIst(k2EndMs);
+                const k2Range = formatDateRangeIst(k1EndMs, k2EndMs);
 
                 const karanaIdx3 = (karanaIdx1 + 2) % 60;
                 const karanaName3 = getKaranaLabel(karanaIdx3);
                 const k3EndMs = findCrossingMs(nasaData.tithiDiffSeries, k2EndMs + 60000, ((karanaIdx3 + 1) * 6.0) % 360, 'forward');
-                const k3EndFmt = formatDateAndTimeIst(k3EndMs);
+                const k3Range = formatDateRangeIst(k2EndMs, k3EndMs);
 
                 let vishtiWarning = "";
                 if (karanaName1 === "വിഷ്ടി") {
-                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1StartFmt.fullText} മുതൽ ${k1EndFmt.fullText} വരെ. വിഷ്ടി ദോഷസമയത്ത് ശുഭകരവും മംഗളകരവുമായ എല്ലാ കാര്യങ്ങളും ഒഴിവാക്കുക.`;
+                    vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k1Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
                 } else if (karanaName2 === "വിഷ്ടി" && k1EndMs < dayEndUtcMs) {
-                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k1EndFmt.fullText} മുതൽ ${k2EndFmt.fullText} വരെ. വിഷ്ടി ദോഷസമയത്ത് ശുഭകരവും മംഗളകരവുമായ എല്ലാ കാര്യങ്ങളും ഒഴിവാക്കുക.`;
+                    vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k2Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
                 } else if (karanaName3 === "വിഷ്ടി" && k2EndMs < dayEndUtcMs) {
-                    vishtiWarning = ` വിഷ്ടി കരണം, അഥവാ ഭദ്ര കരണം, ${k2EndFmt.fullText} മുതൽ ${k3EndFmt.fullText} വരെ. വിഷ്ടി ദോഷസമയത്ത് ശുഭകരവും മംഗളകരവുമായ എല്ലാ കാര്യങ്ങളും ഒഴിവാക്കുക.`;
+                    vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k3Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
                 }
 
-                karanaDetailText = `കരണം ${karanaName1}, ${k1StartFmt.fullText} മുതൽ ${k1EndFmt.fullText} വരെ. കരണം തിഥിയുടെ പകുതി കാലയളവാണ്.${vishtiWarning}`;
+                karanaDetailText = `കരണം ${karanaName1}, ${k1Range}. തിഥിയുടെ പകുതി കാലയളവ്.${vishtiWarning}`;
             } else {
                 karanaDetailText = `കരണം ${karanaName1}.`;
             }
@@ -1358,7 +1319,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const rashiIntro = `ചന്ദ്രരാശി ${moonRashiName}. ${moonRashiName}ക്കൂറിൽ വരുന്ന നക്ഷത്രങ്ങൾ, ${moonRashiStars}, എന്നിവയാണ്.`;
             if (rashiEndMs >= dayStartUtcMs && rashiEndMs <= dayEndUtcMs && nowUtcMs < rashiEndMs) {
                 const rEndFmt = formatDateAndTimeIst(rashiEndMs);
-                moonRashiText = `${rashiIntro} ഈ ചന്ദ്രരാശി ${rEndFmt.fullText} വരെ. ശേഷം ${nextRashiName}ക്കൂറിലേക്ക് മാറുന്നു. അതിൽ വരുന്ന നക്ഷത്രങ്ങൾ, ${nextRashiStars}, എന്നിവയാണ്.`;
+                moonRashiText = `${rashiIntro} ${rEndFmt.fullText} വരെ. ശേഷം ${nextRashiName}ക്കൂറിലേക്ക് മാറുന്നു, അതിലെ നക്ഷത്രങ്ങൾ ${nextRashiStars}.`;
             } else {
                 moonRashiText = rashiIntro;
             }
@@ -1380,13 +1341,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const amrita2End = amrita2Start + (4.0 / 60.0) * nextNakDurationMs;
 
             if (amrita1End >= dayStartUtcMs && amrita1Start <= dayEndUtcMs) {
-                const aS = formatDateAndTimeIst(amrita1Start);
-                const aE = formatDateAndTimeIst(amrita1End);
-                amritakalamText = `അമൃതകാലം ${aS.fullText} മുതൽ ${aE.fullText} വരെ. ശുഭകാര്യങ്ങൾക്ക് വളരെ അനുകൂലമാണ്.`;
+                amritakalamText = `അമൃതകാലം ${formatDateRangeIst(amrita1Start, amrita1End)}. ശുഭകാര്യങ്ങൾക്ക് അനുകൂലം.`;
             } else if (amrita2End >= dayStartUtcMs && amrita2Start <= dayEndUtcMs) {
-                const aS = formatDateAndTimeIst(amrita2Start);
-                const aE = formatDateAndTimeIst(amrita2End);
-                amritakalamText = `അമൃതകാലം ${aS.fullText} മുതൽ ${aE.fullText} വരെ. ശുഭകാര്യങ്ങൾക്ക് വളരെ അനുകൂലമാണ്.`;
+                amritakalamText = `അമൃതകാലം ${formatDateRangeIst(amrita2Start, amrita2End)}. ശുഭകാര്യങ്ങൾക്ക് അനുകൂലം.`;
             }
 
             const varjyam1Start = nakStartMs + (varjyamStartGhati[nakIdx] / 60.0) * nakDurationMs;
@@ -1395,13 +1352,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const varjyam2End = varjyam2Start + (4.0 / 60.0) * nextNakDurationMs;
 
             if (varjyam1End >= dayStartUtcMs && varjyam1Start <= dayEndUtcMs) {
-                const vS = formatDateAndTimeIst(varjyam1Start);
-                const vE = formatDateAndTimeIst(varjyam1End);
-                varjyamText = `വർജ്ജ്യം ${vS.fullText} മുതൽ ${vE.fullText} വരെ. വർജ്ജ്യകാലത്ത് പുതിയ കാര്യങ്ങൾ ആരംഭിക്കുന്നത് ഒഴിവാക്കുക.`;
+                varjyamText = `വർജ്ജ്യം ${formatDateRangeIst(varjyam1Start, varjyam1End)}. പുതിയ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
             } else if (varjyam2End >= dayStartUtcMs && varjyam2Start <= dayEndUtcMs) {
-                const vS = formatDateAndTimeIst(varjyam2Start);
-                const vE = formatDateAndTimeIst(varjyam2End);
-                varjyamText = `വർജ്ജ്യം ${vS.fullText} മുതൽ ${vE.fullText} വരെ. വർജ്ജ്യകാലത്ത് പുതിയ കാര്യങ്ങൾ ആരംഭിക്കുന്നത് ഒഴിവാക്കുക.`;
+                varjyamText = `വർജ്ജ്യം ${formatDateRangeIst(varjyam2Start, varjyam2End)}. പുതിയ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
             }
 
             // I. ആനന്ദാദി യോഗം & ത്രിപുഷ്കര / ദ്വിപുഷ്കര യോഗം & അധിക വിശേഷ യോഗങ്ങൾ
@@ -1409,8 +1362,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (anandadiName) {
                 const anandadiBrief = anandadiBriefMap[anandadiName] || "";
                 anandadiText = anandadiBrief
-                    ? `ആനന്ദാദി യോഗപ്രകാരം ${anandadiName}. ${anandadiBrief}`
-                    : `ആനന്ദാദി യോഗപ്രകാരം ${anandadiName}.`;
+                    ? `ആനന്ദാദി യോഗം ${anandadiName}. ${anandadiBrief}`
+                    : `ആനന്ദാദി യോഗം ${anandadiName}.`;
             }
 
             const tithiNum1to15 = (tithiIdx % 15) + 1;
@@ -1420,9 +1373,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const dwipushkaraNaks = [4, 13, 22];
 
             if (isPushkaraDay && isBhadraTithi && tripushkaraNaks.includes(nakIdx)) {
-                pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ത്രിപുഷ്കര യോഗം ഉണ്ട്.`;
+                pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ത്രിപുഷ്കര യോഗം.`;
             } else if (isPushkaraDay && isBhadraTithi && dwipushkaraNaks.includes(nakIdx)) {
-                pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ദ്വിപുഷ്കര യോഗം ഉണ്ട്.`;
+                pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ദ്വിപുഷ്കര യോഗം.`;
             }
 
             extraYogasText = buildSpecialYogasSpeech(dayIndex, nakIdx);
@@ -1437,9 +1390,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 const gStartMs = findCrossingMs(nasaData.moonSeries, refNakMs, gz.start, 'backward');
                 const gEndMs = findCrossingMs(nasaData.moonSeries, gStartMs + 3600000, gz.nextEnd, 'forward');
                 if (gEndMs >= dayStartUtcMs && gStartMs <= dayEndUtcMs) {
-                    const gStartFmt = formatDateAndTimeIst(gStartMs);
-                    const gEndFmt = formatDateAndTimeIst(gEndMs);
-                    gandantaText = `ഗണ്ഡാന്ത സമയം ${gStartFmt.fullText} മുതൽ ${gEndFmt.fullText} വരെ. ഗണ്ഡാന്ത ദോഷം എന്നാൽ നക്ഷത്ര-രാശി സന്ധിയിലെ മാറ്റസമയമാണ്. ഈ നേരത്ത് പ്രധാന കാര്യങ്ങൾ ശ്രദ്ധയോടെ ചെയ്യുക.`;
+                    gandantaText = `ഗണ്ഡാന്ത സമയം ${formatDateRangeIst(gStartMs, gEndMs)}. ഇത് നക്ഷത്ര-രാശി സന്ധിയിലെ മാറ്റസമയം ആയതിനാൽ പ്രധാനപ്പെട്ട കാര്യങ്ങൾ ശ്രദ്ധയോടെ ചെയ്യുക.`;
                     break;
                 }
             }
@@ -1447,11 +1398,11 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             // K. പഞ്ചക ദോഷം + ലഘു വിവരണം
             const panchakaRem = ((tithiIdx + 1) + weekdayNum + (nakIdx + 1) + (moonRashiIdx + 1)) % 9;
             const panchakaDetailMap: { [key: number]: string } = {
-                1: "മൃത്യു പഞ്ചക ദോഷം. യാത്രകളിലും, ആരോഗ്യ കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.",
-                2: "അഗ്നി പഞ്ചക ദോഷം. ചൂട്, വൈദ്യുതി, അഗ്നി എന്നിവയിൽ, കരുതൽ വേണം.",
-                4: "രാജ പഞ്ചക ദോഷം. ഭരണപരവും, ഔദ്യോഗികവുമായ, കാര്യങ്ങളിൽ, ശ്രദ്ധിക്കുക.",
-                6: "ചോര പഞ്ചക ദോഷം. സാമ്പത്തിക ഇടപാടുകളിലും, വിലപ്പെട്ട വസ്തുക്കളിലും, ജാഗ്രത വേണം.",
-                8: "രോഗ പഞ്ചക ദോഷം. ആരോഗ്യ കാര്യങ്ങളിലും, വിശ്രമത്തിലും, ശ്രദ്ധ പാലിക്കുക."
+                1: "മൃത്യു പഞ്ചക ദോഷം. യാത്രകളിലും ആരോഗ്യ കാര്യങ്ങളിലും ജാഗ്രത പാലിക്കുക.",
+                2: "അഗ്നി പഞ്ചക ദോഷം. ചൂട്, വൈദ്യുതി, അഗ്നി എന്നിവയിൽ കരുതൽ വേണം.",
+                4: "രാജ പഞ്ചക ദോഷം. ഭരണപരവും ഔദ്യോഗികവുമായ കാര്യങ്ങളിൽ ശ്രദ്ധിക്കുക.",
+                6: "ചോര പഞ്ചക ദോഷം. സാമ്പത്തിക ഇടപാടുകളിലും വിലപ്പെട്ട വസ്തുക്കളിലും ജാഗ്രത വേണം.",
+                8: "രോഗ പഞ്ചക ദോഷം. ആരോഗ്യ കാര്യങ്ങളിലും വിശ്രമത്തിലും ശ്രദ്ധ പാലിക്കുക."
             };
             if (panchakaDetailMap[panchakaRem]) {
                 panchakaText = `${panchakaDetailMap[panchakaRem]}`;
@@ -1491,8 +1442,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 if (anandadiName) {
                     const anandadiBrief = anandadiBriefMap[anandadiName] || "";
                     anandadiText = anandadiBrief
-                        ? `ആനന്ദാദി യോഗപ്രകാരം ${anandadiName}. ${anandadiBrief}`
-                        : `ആനന്ദാദി യോഗപ്രകാരം ${anandadiName}.`;
+                        ? `ആനന്ദാദി യോഗം ${anandadiName}. ${anandadiBrief}`
+                        : `ആനന്ദാദി യോഗം ${anandadiName}.`;
                 }
                 extraYogasText = buildSpecialYogasSpeech(dayIndex, foundNIdx);
             }
@@ -1510,22 +1461,22 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
             if (shivaRem === 1) {
-                pujaParts.push(`ശിവവാസം കൈലാസത്തിൽ. ഇത് സുഖവും സമാധാനവും നൽകുന്നു. അതിനാൽ അഭിഷേകത്തിന് ഉത്തമമാണ്.`);
+                pujaParts.push(`ശിവവാസം കൈലാസത്തിൽ; സുഖത്തിനും സമാധാനത്തിനും അഭിഷേകത്തിനും ഉത്തമം.`);
             } else if (shivaRem === 2) {
-                pujaParts.push(`ശിവവാസം ഗൗരീസന്നിധിയിൽ. ഇത് സൗഭാഗ്യവും ഐശ്വര്യവും നൽകുന്നു. അതിനാൽ അഭിഷേകത്തിന് ഉത്തമമാണ്.`);
+                pujaParts.push(`ശിവവാസം ഗൗരീസന്നിധിയിൽ; സൗഭാഗ്യത്തിനും ഐശ്വര്യത്തിനും അഭിഷേകത്തിനും ഉത്തമം.`);
             } else if (shivaRem === 3) {
-                pujaParts.push(`ശിവവാസം വൃഷഭവാഹനത്തിൽ. ഇത് അഭീഷ്ടസിദ്ധിയും കാര്യവിജയവും നൽകുന്നു. അതിനാൽ അഭിഷേകത്തിന് ഉത്തമമാണ്.`);
+                pujaParts.push(`ശിവവാസം വൃഷഭവാഹനത്തിൽ; അഭീഷ്ടസിദ്ധിക്കും കാര്യവിജയത്തിനും അഭിഷേകത്തിനും ഉത്തമം.`);
             }
 
             const isAgniEarth = (((activeTithiIdx + 1) + weekdayNum + 1) % 4) === 0;
             if (isAgniEarth) {
-                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ ആയതിനാൽ ഹോമങ്ങൾക്ക് ഉത്തമമാണ്.`);
+                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ; ഹോമങ്ങൾക്ക് ഉത്തമം.`);
             }
         }
 
         const isVishnuSpecial = (activeTithiIdx === 10 || activeTithiIdx === 25 || activeTithiIdx === 11 || activeTithiIdx === 26 || activeNakIdx === 21);
         if (isVishnuSpecial) {
-            pujaParts.push(`മഹാവിഷ്ണു പൂജയ്ക്കും സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, മഹാവിഷ്ണു പൂജയ്ക്കും സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
         }
 
         const isBhagavathiSpecial = (
@@ -1534,23 +1485,23 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             activeNakIdx === 1 || activeNakIdx === 2 || activeNakIdx === 10 || activeNakIdx === 11
         );
         if (isBhagavathiSpecial) {
-            pujaParts.push(`ഭഗവതി പൂജയ്ക്കും ലളിതാ സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, ഭഗവതി പൂജയ്ക്കും ലളിതാ സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
         }
 
         if (activeTithiIdx === 3 || activeTithiIdx === 18) {
-            pujaParts.push(`ഗണപതി പൂജയ്ക്കും വിഘ്നനിവാരണത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, ഗണപതി പൂജയ്ക്കും വിഘ്നനിവാരണത്തിനും അതിവിശേഷമാണ്.`);
         }
 
         if (activeTithiIdx === 5 || activeTithiIdx === 20 || activeNakIdx === 7) {
-            pujaParts.push(`സുബ്രഹ്മണ്യ പൂജയ്ക്കും വഴിപാടുകൾക്കും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, സുബ്രഹ്മണ്യ പൂജയ്ക്കും വഴിപാടുകൾക്കും അതിവിശേഷമാണ്.`);
         }
 
         if (dayIndex === 6 || activeNakIdx === 11 || activeNakIdx === 16) {
-            pujaParts.push(`ശാസ്താ പൂജയ്ക്കും ശനിദോഷ പരിഹാരത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, ശാസ്താ പൂജയ്ക്കും ശനിദോഷ പരിഹാരത്തിനും അതിവിശേഷമാണ്.`);
         }
 
         if (activeNakIdx === 8) {
-            pujaParts.push(`ആയില്യം ആയതിനാൽ നാഗപൂജയ്ക്കും നൂറും പാലും സമർപ്പിക്കാനും ഉത്തമമാണ്.`);
+            pujaParts.push(`ഇന്ന്, ആയില്യം നാഗപൂജയ്ക്കും നൂറും പാലും സമർപ്പിക്കാനും അതിവിശേഷമാണ്.`);
         }
 
         if (pujaParts.length > 0) {
