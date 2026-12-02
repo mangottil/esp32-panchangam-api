@@ -802,20 +802,23 @@ async function fetchNasaPanchangData(
 
     const { moonSeries, sunSeries, moonRiseSetEvents, sunRiseSetEvents, planetDatabase } = ephemBundle;
 
-    const minLen = Math.min(moonSeries.length, sunSeries.length);
+    // ഓരോ Moon ടൈംസ്റ്റാമ്പിനും കൃത്യമായ Sun ലോംഗിറ്റ്യൂഡ് ഇന്റർപോളേഷൻ/ലുക്കപ്പ് വഴി tithiDiffSeries & yogaSumSeries നിർമ്മിക്കുന്നു
     const tithiDiffSeries: EphemPoint[] = [];
     const yogaSumSeries: EphemPoint[] = [];
-    for (let i = 0; i < minLen; i++) {
-        const mLon = moonSeries[i].sidLon;
-        const sLon = sunSeries[i].sidLon;
-        tithiDiffSeries.push({
-            utcMs: moonSeries[i].utcMs,
-            sidLon: ((mLon - sLon) % 360 + 360) % 360
-        });
-        yogaSumSeries.push({
-            utcMs: moonSeries[i].utcMs,
-            sidLon: ((mLon + sLon) % 360 + 360) % 360
-        });
+    if (moonSeries.length > 0 && sunSeries.length > 0) {
+        for (let i = 0; i < moonSeries.length; i++) {
+            const ptUtcMs = moonSeries[i].utcMs;
+            const mLon = moonSeries[i].sidLon;
+            const sLon = getValueAtMs(sunSeries, ptUtcMs);
+            tithiDiffSeries.push({
+                utcMs: ptUtcMs,
+                sidLon: ((mLon - sLon) % 360 + 360) % 360
+            });
+            yogaSumSeries.push({
+                utcMs: ptUtcMs,
+                sidLon: ((mLon + sLon) % 360 + 360) % 360
+            });
+        }
     }
 
     return {
@@ -1139,36 +1142,46 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const hasSun = nasaData.sunSeries.length > 0;
             const sunLonSunrise = hasSun ? getValueAtMs(nasaData.sunSeries, actualSunriseUtcMs) : 0;
 
-            const sunriseTithiDiff = nasaData.tithiDiffSeries.length > 0
+            // സൂര്യ-ചന്ദ്ര ഡാറ്റാ കൃത്യത പരിശോധന (tithiDiffSeries ഉണ്ടെങ്കിൽ മാത്രം പ്രകാശമാനതയും തിഥിയും കണക്കാക്കുന്നു)
+            const hasValidTithiSeries = hasSun && nasaData.tithiDiffSeries.length >= 4;
+            const sunriseTithiDiff = hasValidTithiSeries
                 ? getValueAtMs(nasaData.tithiDiffSeries, actualSunriseUtcMs)
                 : ((getValueAtMs(nasaData.moonSeries, actualSunriseUtcMs) - sunLonSunrise) % 360 + 360) % 360;
             const sunriseTithiIdx = Math.floor(sunriseTithiDiff / 12.0) % 30;
-            const sunriseTithiEndMs = nasaData.tithiDiffSeries.length > 0
+            const sunriseTithiEndMs = hasValidTithiSeries
                 ? (findCrossingMs(nasaData.tithiDiffSeries, actualSunriseUtcMs, ((sunriseTithiIdx + 1) * 12.0) % 360, 'forward') ?? (actualSunriseUtcMs + 20 * 3600 * 1000))
                 : actualSunriseUtcMs + 20 * 3600 * 1000;
 
             const isTithiTransitionPassed = nowUtcMs >= sunriseTithiEndMs;
             const refTithiMs = isTithiTransitionPassed ? nowUtcMs : actualSunriseUtcMs;
-            const tithiDiff = nasaData.tithiDiffSeries.length > 0
+            const tithiDiff = hasValidTithiSeries
                 ? getValueAtMs(nasaData.tithiDiffSeries, refTithiMs)
                 : sunriseTithiDiff;
 
-            const tithiIdx = Math.floor(tithiDiff / 12.0) % 30;
+            let tithiIdx = Math.floor(tithiDiff / 12.0) % 30;
+            if (!hasValidTithiSeries && freeAstro.tithiMal) {
+                const apiTIdx = tithiListMal.indexOf(freeAstro.tithiMal);
+                if (apiTIdx !== -1) tithiIdx = apiTIdx;
+            }
             activeTithiIdx = tithiIdx;
-            const tithiNameMal = tithiListMal[tithiIdx] || freeAstro.tithiMal || "പ്രഥമ";
+
+            const tithiNameMal = hasValidTithiSeries
+                ? (tithiListMal[tithiIdx] || freeAstro.tithiMal || "പ്രഥമ")
+                : (freeAstro.tithiMal || tithiListMal[tithiIdx] || "പ്രഥമ");
+
             if (freeAstro.tithiMal && freeAstro.tithiMal !== tithiNameMal) {
                 console.warn(`Cross-match note (Tithi): FreeAstroAPI=${freeAstro.tithiMal}, NASA JPL=${tithiNameMal}`);
             }
             pakshamText = tithiIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
 
-            const tithiStartMs = nasaData.tithiDiffSeries.length > 0
+            const tithiStartMs = hasValidTithiSeries
                 ? (findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, tithiIdx * 12.0, 'backward') ?? refTithiMs)
                 : refTithiMs;
-            const tithiEndMs = nasaData.tithiDiffSeries.length > 0
+            const tithiEndMs = hasValidTithiSeries
                 ? (findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, ((tithiIdx + 1) * 12.0) % 360, 'forward') ?? (refTithiMs + 20 * 3600 * 1000))
                 : refTithiMs + 20 * 3600 * 1000;
 
-            if (nasaData.tithiDiffSeries.length > 0) {
+            if (hasValidTithiSeries) {
                 const tRange = formatDateRangeIst(tithiStartMs, tithiEndMs);
 
                 if (!isTithiTransitionPassed && nowUtcMs < tithiEndMs && tithiEndMs <= dayEndUtcMs) {
@@ -1250,8 +1263,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 }
             }
 
-            const illumPct = Math.round(((1 - Math.cos((tithiDiff * Math.PI) / 180)) / 2) * 100);
-            illuminationText = `ചന്ദ്രൻ ${illumPct} ശതമാനം പ്രകാശമാനം.`;
+            if (hasValidTithiSeries) {
+                const illumPct = Math.round(((1 - Math.cos((tithiDiff * Math.PI) / 180)) / 2) * 100);
+                illuminationText = `ചന്ദ്രൻ ${illumPct} ശതമാനം പ്രകാശമാനം.`;
+            }
 
             const vrataParts: string[] = [];
             if (tithiIdx === 14) vrataParts.push("പൗർണ്ണമി വ്രതം.");
@@ -1295,7 +1310,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const karanaIdx1 = Math.floor(tithiDiff / 6.0) % 60;
             const karanaName1 = getKaranaLabel(karanaIdx1);
-            if (nasaData.tithiDiffSeries.length > 0) {
+            if (hasValidTithiSeries) {
                 const tithiMidMs = tithiStartMs + ((tithiEndMs - tithiStartMs) / 2);
                 const rawK1EndMs = findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward');
                 const k1StartMs = tithiStartMs;
@@ -1397,7 +1412,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             extraYogasText = buildSpecialYogasSpeech(dayIndex, nakIdx);
 
-            // ഗണ്ഡാന്ത സമയം: സന്ധി അതിർത്തിയുടെ (0°, 120°, 240°) യഥാർത്ഥ ക്രോസിംഗ് ആരംഭ-അവസാന സമയങ്ങൾ മാത്രം
             const gandantaBoundaries = [0, 120, 240];
             for (const bDeg of gandantaBoundaries) {
                 const startTarget = (bDeg - 3.3333 + 360) % 360;
