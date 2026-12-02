@@ -130,13 +130,16 @@ const njattuvelaList = [
     "പൂരൂരുട്ടാതി", "ഉത്തൃട്ടാതി", "രേവതി"
 ];
 
+// സൗരമാസ (1=മേടം ... 8=വൃശ്ചികം, 9=ധനു ... 12=മീനം) ഋതു മാപ്പിംഗ്:
+// വൃശ്ചികം (8), ധനു (9) -> ഹേമന്ത ഋതു
 const rithuMap: { [key: number]: string } = {
     1: "വസന്ത ഋതു", 2: "വസന്ത ഋതു",
     3: "ഗ്രീഷ്മ ഋതു", 4: "ഗ്രീഷ്മ ഋതു",
     5: "വർഷ ഋതു", 6: "വർഷ ഋതു",
-    7: "ശരത് ഋതു", 8: "ശരത് ഋതു",
-    9: "ഹേമന്ത ഋതു", 10: "ഹേമന്ത ഋതു",
-    11: "ശിശിര ഋതു", 12: "ശിശിര ഋതു"
+    7: "ശരത് ഋതു",
+    8: "ഹേമന്ത ഋതു", 9: "ഹേമന്ത ഋതു",
+    10: "ശിശിര ഋതു", 11: "ശിശിര ഋതു",
+    12: "ശിശിര ഋതു"
 };
 
 const varaadhipanMap: { [key: number]: string } = {
@@ -676,20 +679,25 @@ function formatDateStr(utcMs: number): string {
 }
 
 function collectFreeAstroData(rawData: any, fallbackWeekdayNum: number): FreeAstroCollectedData {
-    const nakRaw = rawData?.nakshatra?.name || rawData?.request_time_panchang?.nakshatra?.name || "";
-    const tithiRaw = rawData?.tithi?.name || rawData?.request_time_panchang?.tithi?.name || "";
-    const sunSignRaw = rawData?.request_time_panchang?.sun_sign?.sun_sign_id ?? rawData?.request_time_panchang?.sun_sign?.sign_id;
-    const sunDegRaw = rawData?.request_time_panchang?.sun_sign?.degree;
-    const moonSignRaw = rawData?.request_time_panchang?.moon_sign?.moon_sign_id;
+    const root = rawData?.data || rawData?.result || rawData || {};
+    const nakRaw = root?.nakshatra?.name || root?.request_time_panchang?.nakshatra?.name || "";
+    const tithiRaw = root?.tithi?.name || root?.request_time_panchang?.tithi?.name || "";
+    const sunSignRaw = root?.request_time_panchang?.sun_sign?.sun_sign_id ?? root?.request_time_panchang?.sun_sign?.sign_id ?? root?.sun_sign?.id;
+    const sunDegRaw = root?.request_time_panchang?.sun_sign?.degree ?? root?.sun_sign?.degree;
+    const moonSignRaw = root?.request_time_panchang?.moon_sign?.moon_sign_id ?? root?.moon_sign?.id;
+
+    const rahuObj = root?.rahu_kalam || root?.rahukalam || root?.request_time_panchang?.rahu_kalam || root?.request_time_panchang?.rahukalam || {};
+    const rahuStart = rahuObj?.start || rahuObj?.starts_at || "";
+    const rahuEnd = rahuObj?.end || rahuObj?.ends_at || "";
 
     return {
-        sunrise: rawData?.sunrise || rawData?.request_time_panchang?.sunrise || "",
-        sunset: rawData?.sunset || rawData?.request_time_panchang?.sunset || "",
-        rahuStart: rawData?.rahu_kalam?.start || rawData?.request_time_panchang?.rahu_kalam?.start || "",
-        rahuEnd: rawData?.rahu_kalam?.end || rawData?.request_time_panchang?.rahu_kalam?.end || "",
+        sunrise: root?.sunrise || root?.request_time_panchang?.sunrise || "",
+        sunset: root?.sunset || root?.request_time_panchang?.sunset || "",
+        rahuStart,
+        rahuEnd,
         nakshatraMal: nakshatraMap[nakRaw] || nakRaw || "",
         tithiMal: tithiMap[tithiRaw] || tithiRaw || "",
-        weekdayNum: Number(rawData?.weekday?.number) || fallbackWeekdayNum,
+        weekdayNum: Number(root?.weekday?.number) || fallbackWeekdayNum,
         sunSignId: sunSignRaw !== undefined ? Number(sunSignRaw) : undefined,
         sunDegree: sunDegRaw !== undefined ? Number(sunDegRaw) : undefined,
         moonSignId: moonSignRaw !== undefined ? Number(moonSignRaw) : undefined
@@ -702,6 +710,7 @@ function crossMatchSunriseSunset(
     nasaSunrise: string,
     nasaSunset: string
 ): { sunrise: string; sunset: string } {
+    // പഞ്ചാംഗം API-യിൽ നിന്നുള്ള ഉദയ-അസ്തമന സമയത്തിന് മുൻഗണന; ലഭ്യമല്ലെങ്കിൽ NASA GPS ഉദയ-അസ്തമനം ഉപയോഗിക്കുന്നു
     const resolvedSunrise = apiSunrise || nasaSunrise || "";
     const resolvedSunset = apiSunset || nasaSunset || "";
 
@@ -833,7 +842,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const formatter = new Intl.DateTimeFormat('en-IN', options);
         const parts = formatter.formatToParts(new Date());
 
-        let year = 2026, month = 12, day = 2;
+        let year = 2026, month = 12, day = 3;
         for (const p of parts) {
             if (p.type === 'year') year = parseInt(p.value);
             if (p.type === 'month') month = parseInt(p.value);
@@ -850,20 +859,31 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const dayEndUtcMs = dayStartUtcMs + (24 * 3600 * 1000);
         const fallbackWeekdayNum = new Date(dayStartUtcMs + istOffsetMs).getUTCDay() + 1;
 
+        const apiKey = process.env.ASTRO_API_KEY || "";
+        const apiPayload = {
+            year: year, month: month, day: day,
+            hour: 6, minute: 0, city: "Pattaruparambu, Tirur",
+            lat: lat, lng: lng, tz_str: "Asia/Kolkata"
+        };
+        const apiHeaders = {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "Authorization": apiKey ? `Bearer ${apiKey}` : ""
+        };
+
         const [astroResponse, nasaData] = await Promise.all([
-            axios.post("https://api.freeastroapi.com/api/v2/vedic/panchang", {
-                year: year, month: month, day: day,
-                hour: 6, minute: 0, city: "Pattaruparambu, Tirur",
-                lat: lat, lng: lng, tz_str: "Asia/Kolkata"
-            }, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-api-key": process.env.ASTRO_API_KEY
-                },
+            axios.post("https://api.freeastroapi.com/api/v2/vedic/panchang", apiPayload, {
+                headers: apiHeaders,
                 timeout: 15000
-            }).catch((err) => {
-                console.error("FreeAstroAPI fallback triggered:", err.message);
-                return { data: null };
+            }).catch(async (err) => {
+                console.error("Primary Panchang API attempt failed, retrying:", err.message);
+                return axios.post("https://api.freeastroapi.com/api/v2/vedic/panchang", apiPayload, {
+                    headers: apiHeaders,
+                    timeout: 15000
+                }).catch((retryErr) => {
+                    console.error("FreeAstroAPI fallback triggered:", retryErr.message);
+                    return { data: null };
+                });
             }),
             fetchNasaPanchangData(year, month, day, lat, lng).catch((err) => {
                 console.error("NASA JPL Horizons fallback triggered:", err.message);
@@ -908,6 +928,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
 
+        let rahuStartRaw = freeAstro.rahuStart || "", rahuEndRaw = freeAstro.rahuEnd || "";
         let gulikaStartRaw = "", gulikaEndRaw = "";
         let yamaStartRaw = "", yamaEndRaw = "";
         let abhijitStartRaw = "", abhijitEndRaw = "";
@@ -918,8 +939,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const dayLength = ssMins - srMins;
             const partLength = dayLength / 8;
 
+            // രാഹുകാലം (ഞായർ:8, തിങ്കൾ:2, ചൊവ്വ:7, ബുധൻ:5, വ്യാഴം:6, വെള്ളി:4, ശനി:3)
+            const rahuParts = [8, 2, 7, 5, 6, 4, 3];
             const yamaParts = [5, 4, 3, 2, 1, 7, 6];
             const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
+
+            const rahuStartMin = srMins + ((rahuParts[dayIndex] - 1) * partLength);
+            if (!rahuStartRaw) {
+                rahuStartRaw = minsToTime(rahuStartMin);
+                rahuEndRaw = minsToTime(rahuStartMin + partLength);
+            } else if (!rahuEndRaw) {
+                rahuEndRaw = minsToTime(timeToMins(rahuStartRaw) + partLength);
+            }
 
             const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength);
             yamaStartRaw = minsToTime(yamaStartMin);
@@ -1012,7 +1043,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const njattuvelaName = njattuvelaList[nakshatraIndex] || "തിരുവാതിര";
             njattuvelaText = `ഞാറ്റുവേല ${njattuvelaName}.`;
 
-            const rithuName = rithuMap[sunSignId] || "വസന്ത ഋതു";
+            const rithuName = rithuMap[sunSignId] || "ഹേമന്ത ഋതു";
             rithuText = `ഋതു ${rithuName}.`;
         } else if (nasaData && nasaData.sunSeries.length > 0) {
             const refSolarMs = sunriseRaw && sunriseRaw.includes(':')
@@ -1029,7 +1060,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             malMonthText = `കൊല്ലവർഷം ${kollaVarsham} ${malMonth} മാസം ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം ${tamMonth} ${formatMalayalamOrdinalDate(solarDate)}.`;
             const nakIdxSolar = Math.floor(sLon / (360 / 27)) % 27;
             njattuvelaText = `ഞാറ്റുവേല ${njattuvelaList[nakIdxSolar] || "തിരുവാതിര"}.`;
-            rithuText = `ഋതു ${rithuMap[signIdx1to12] || "വസന്ത ഋതു"}.`;
+            rithuText = `ഋതു ${rithuMap[signIdx1to12] || "ഹേമന്ത ഋതു"}.`;
         }
 
         if (!brahmaStartRaw) {
@@ -1038,9 +1069,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         if (!brahmaEndRaw) {
             brahmaEndRaw = minsToTime(srMins - 48 < 0 ? srMins - 48 + 1440 : srMins - 48);
         }
-
-        const rahuStartRaw = freeAstro.rahuStart;
-        const rahuEndRaw = freeAstro.rahuEnd;
 
         let dinamanamText = "";
         if (srMins > 0 && ssMins > srMins) {
@@ -1292,9 +1320,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 let vishtiWarning = "";
                 if (karanaName1 === "വിഷ്ടി") {
                     vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k1Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
-                } else if (karanaName2 === "വിഷ്ടി" && k1EndMs < dayEndUtcMs) {
+                } else if (karanaName2 === "വിഷ്ടി" && k1EndMs <= dayEndUtcMs + 3600000) {
                     vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k2Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
-                } else if (karanaName3 === "വിഷ്ടി" && k2EndMs < dayEndUtcMs) {
+                } else if (karanaName3 === "വിഷ്ടി" && k2EndMs <= dayEndUtcMs + 3600000) {
                     vishtiWarning = ` വിഷ്ടി അഥവാ ഭദ്ര കരണം, ${k3Range}. ശുഭവും മംഗളകരവുമായ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
                 }
 
