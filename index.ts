@@ -147,6 +147,16 @@ const varaadhipanMap: { [key: number]: string } = {
     5: "വ്യാഴം", 6: "വെള്ളി", 7: "ശനി"
 };
 
+const weekdayPujaMap: { [key: number]: string } = {
+    0: "ഇന്ന്, സൂര്യഭഗവാനും ശിവനും പ്രാധാന്യം. ആദിത്യഹൃദയ ജപത്തിനും സൂര്യനമസ്കാരത്തിനും നല്ലത്.",
+    1: "ഇന്ന്, ശിവപാർവ്വതിമാർക്കും ചന്ദ്രനും പ്രാധാന്യം. ശിവപൂജയ്ക്കും ജലധാരയ്ക്കും നല്ലത്.",
+    2: "ഇന്ന്, ദേവി, സുബ്രഹ്മണ്യൻ, ഗണപതി എന്നിവർക്ക് പ്രാധാന്യം. ദേവീ പൂജയ്ക്കും വഴിപാടുകൾക്കും നല്ലത്.",
+    3: "ഇന്ന്, മഹാവിഷ്ണു, ശ്രീകൃഷ്ണൻ, ബുധൻ എന്നിവർക്ക് പ്രാധാന്യം. വിഷ്ണുസഹസ്രനാമ ജപത്തിന് നല്ലത്.",
+    4: "ഇന്ന്, മഹാവിഷ്ണുവിനും ഗുരുവിനും പ്രാധാന്യം. വിഷ്ണുപൂജയ്ക്കും ഗുരുപ്രാർത്ഥനയ്ക്കും വിശേഷം.",
+    5: "ഇന്ന്, മഹാലക്ഷ്മിക്കും ഭഗവതിക്കും പ്രാധാന്യം. ലളിതാസഹസ്രനാമ ജപത്തിനും വിളക്കുവയ്പ്പിനും വിശേഷം.",
+    6: "ഇന്ന്, ശാസ്താവ്, ഹനുമാൻ, ശനി എന്നിവർക്ക് പ്രാധാന്യം. ശാസ്താപൂജയ്ക്കും നെയ്‌വിളക്കിനും നല്ലത്."
+};
+
 const varjyamStartGhati = [
     50, 24, 30, 40, 14, 21, 30, 20, 32, 30, 20, 18, 21, 20, 14, 14, 10, 14, 56, 24, 20, 10, 10, 18, 16, 24, 30
 ];
@@ -1340,14 +1350,17 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 : ((sunriseMoonLon + sunLonSunrise) % 360 + 360) % 360;
             const yogaIdx = Math.floor(yogaSum / nakSpan) % 27;
             const yogaNameMal = yogaListMal[yogaIdx];
+            const nextYogaIdx = (yogaIdx + 1) % 27;
+            const nextYogaNameMal = yogaListMal[nextYogaIdx] || "";
+            const nextYogaBriefPart = nextYogaNameMal ? ` ശേഷം നിത്യയോഗം ${nextYogaNameMal}.` : "";
             if (nasaData.yogaSumSeries.length > 0) {
                 const yogaStartMs = findCrossingMs(nasaData.yogaSumSeries, actualSunriseUtcMs, yogaIdx * nakSpan, 'backward', 36) ?? actualSunriseUtcMs;
                 const rawYogaEndMs = findCrossingMs(nasaData.yogaSumSeries, actualSunriseUtcMs, ((yogaIdx + 1) * nakSpan) % 360, 'forward', 36) ?? (actualSunriseUtcMs + 24 * 3600 * 1000);
                 const yogaEndMs = Math.max(yogaStartMs + 60000, rawYogaEndMs);
                 const yRange = formatDateRangeIst(yogaStartMs, yogaEndMs);
-                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}, ${yRange}. ദിവസത്തിന്റെ പൊതുഫലസൂചന നൽകുന്നു.`;
+                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}, ${yRange}. ദിവസത്തിന്റെ പൊതുഫലസൂചന നൽകുന്നു.${nextYogaBriefPart}`;
             } else {
-                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}.`;
+                yogaDetailText = `നിത്യയോഗം ${yogaNameMal}.${nextYogaBriefPart}`;
             }
 
             const getKaranaLabel = (kIdx: number) => {
@@ -1537,6 +1550,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
         const pujaParts: string[] = [];
 
+        if (weekdayPujaMap[dayIndex]) {
+            pujaParts.push(weekdayPujaMap[dayIndex]);
+        }
+
         if (activeTithiIdx !== -1) {
             if ((activeTithiIdx === 12 || activeTithiIdx === 27) && ssMins > 0) {
                 const pradoshaStartRaw = minsToTime(ssMins - 72);
@@ -1559,8 +1576,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
         }
 
-        const isVishnuSpecial = (activeTithiIdx === 10 || activeTithiIdx === 25 || activeTithiIdx === 11 || activeTithiIdx === 26 || activeNakIdx === 21);
-        if (isVishnuSpecial) {
+        const isVishnuSpecial = (activeTithiIdx === 10 || activeTithiIdx === 25 || activeTithiIdx === 11 || activeTithiIdx === 26 || activeNakIdx === 21 || dayIndex === 4);
+        if (isVishnuSpecial && dayIndex !== 4) {
             pujaParts.push(`ഇന്ന്, മഹാവിഷ്ണു പൂജയ്ക്കും സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
         }
 
@@ -1569,12 +1586,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             activeTithiIdx === 14 || activeTithiIdx === 7 || activeTithiIdx === 22 || activeTithiIdx === 8 || activeTithiIdx === 23 ||
             activeNakIdx === 1 || activeNakIdx === 2 || activeNakIdx === 10 || activeNakIdx === 11
         );
-        if (isBhagavathiSpecial) {
+        if (isBhagavathiSpecial && dayIndex !== 2 && dayIndex !== 5) {
             pujaParts.push(`ഇന്ന്, ഭഗവതി പൂജയ്ക്കും ലളിതാ സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
         }
 
         if (activeTithiIdx === 3 || activeTithiIdx === 18) {
-            pujaParts.push(`ഇന്ന്, ഗണപതി പൂജയ്ക്കും വിഘ്നനിവാരണത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഇന്ന്, ഗണപതി പൂജയ്ക്ക് വിശേഷം.`);
         }
 
         if (activeTithiIdx === 5 || activeTithiIdx === 20 || activeNakIdx === 7) {
