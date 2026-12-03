@@ -79,18 +79,18 @@ const rashiNakshatrasMap: { [key: number]: string[] } = {
 };
 
 const rashiStarsWithPadaMap: { [key: number]: string } = {
-    0: "അശ്വതി, ഭരണി, കാർത്തിക ഒന്നാം പാദം",
-    1: "കാർത്തിക രണ്ടാം പാദം മുതൽ, രോഹിണി, മകയിരം ആദ്യ രണ്ട് പാദം",
-    2: "മകയിരം മൂന്നാം പാദം മുതൽ, തിരുവാതിര, പുണർതം മൂന്നാം പാദം വരെ",
-    3: "പുണർതം നാലാം പാദം, പൂയം, ആയില്യം",
-    4: "മകം, പൂരം, ഉത്രം ഒന്നാം പാദം",
-    5: "ഉത്രം രണ്ടാം പാദം മുതൽ, അത്തം, ചിത്തിര രണ്ടാം പാദം വരെ",
-    6: "ചിത്തിര മൂന്നാം പാദം മുതൽ, ചോതി, വിശാഖം മൂന്നാം പാദം വരെ",
-    7: "വിശാഖം നാലാം പാദം, അനിഴം, തൃക്കേട്ട",
-    8: "മൂലം, പൂരാടം, ഉത്രാടം ഒന്നാം പാദം",
-    9: "ഉത്രാടം രണ്ടാം പാദം മുതൽ, തിരുവോണം, അവിട്ടം രണ്ടാം പാദം വരെ",
-    10: "അവിട്ടം മൂന്നാം പാദം മുതൽ, ചതയം, പൂരൂരുട്ടാതി മൂന്നാം പാദം വരെ",
-    11: "പൂരൂരുട്ടാതി നാലാം പാദം മുതൽ, ഉത്തൃട്ടാതി, രേവതി"
+    0: "അശ്വതി, ഭരണി, കാർത്തിക 1-ാം പാദം",
+    1: "കാർത്തിക 2-ാം പാദം മുതൽ, രോഹിണി, മകയിരം ആദ്യ 2 പാദം",
+    2: "മകയിരം 3-ാം പാദം മുതൽ, തിരുവാതിര, പുണർതം 3-ാം പാദം വരെ",
+    3: "പുണർതം 4-ാം പാദം, പൂയം, ആയില്യം",
+    4: "മകം, പൂരം, ഉത്രം 1-ാം പാദം",
+    5: "ഉത്രം 2-ാം പാദം മുതൽ, അത്തം, ചിത്തിര 2-ാം പാദം വരെ",
+    6: "ചിത്തിര 3-ാം പാദം മുതൽ, ചോതി, വിശാഖം 3-ാം പാദം വരെ",
+    7: "വിശാഖം 4-ാം പാദം, അനിഴം, തൃക്കേട്ട",
+    8: "മൂലം, പൂരാടം, ഉത്രാടം 1-ാം പാദം",
+    9: "ഉത്രാടം 2-ാം പാദം മുതൽ, തിരുവോണം, അവിട്ടം 2-ാം പാദം വരെ",
+    10: "അവിട്ടം 3-ാം പാദം മുതൽ, ചതയം, പൂരൂരുട്ടാതി 3-ാം പാദം വരെ",
+    11: "പൂരൂരുട്ടാതി 4-ാം പാദം മുതൽ, ഉത്തൃട്ടാതി, രേവതി"
 };
 
 const nakshatraLordMap: { [key: number]: string } = {
@@ -440,8 +440,8 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
 
     const chandrabalamText = [
-        `ചന്ദ്രബലം. നാലാം കൂറായ ${r4Stars} (${r4Name}), പന്ത്രണ്ടാം കൂറായ ${r12Stars} (${r12Name}) എന്നിവ യാത്രകളിലും സാമ്പത്തിക കാര്യങ്ങളിലും ജാഗ്രത പാലിക്കുക.`,
-        `അഷ്ടമക്കൂറായ ${r8Stars} (${r8Name}) തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
+        `ചന്ദ്രബലം. 4-ാം കൂറായ ${r4Name} രാശിയിലെ ${r4Stars}, 12-ാം കൂറായ ${r12Name} രാശിയിലെ ${r12Stars}, എന്നിവ യാത്രകളിലും, സാമ്പത്തിക കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.`,
+        `8-ാം കൂറായ ${r8Name} രാശിയിലെ ${r8Stars}, തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
     ].join(" ");
 
     const cautionStars: string[] = [];
@@ -1149,7 +1149,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 ? ((getValueAtMs(nasaData.moonSeries, actualSunriseUtcMs) - sunLonSunrise) % 360 + 360) % 360
                 : undefined;
 
-            // മുഴുവൻ ദിവസത്തെ തിഥിയും തിഥിമാറ്റവും പൂർണ്ണമായി ഉൾപ്പെടുത്താൻ സൂര്യോദയ/നിലവിലെ സമയത്തെ പൂർണ്ണ വിവരം നിലനിർത്തുന്നു
             const sunriseTithiDiff = hasValidTithiSeries
                 ? getValueAtMs(nasaData.tithiDiffSeries, actualSunriseUtcMs)
                 : (fallbackDiffFromSeries ?? 0);
@@ -1231,9 +1230,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
 
             const padaNum = Math.floor((sunriseMoonLon % nakSpan) / (nakSpan / 4.0)) + 1;
-            const padaWords: { [key: number]: string } = {
-                1: "ഒന്നാം പാദം", 2: "രണ്ടാം പാദം", 3: "മൂന്നാം പാദം", 4: "നാലാം പാദം"
-            };
 
             const nakStartMs = findCrossingMs(nasaData.moonSeries, actualSunriseUtcMs, nakIdx * nakSpan, 'backward', 36) ?? actualSunriseUtcMs;
             const rawNakEndMs = findCrossingMs(nasaData.moonSeries, actualSunriseUtcMs, ((nakIdx + 1) * nakSpan) % 360, 'forward', 36) ?? (actualSunriseUtcMs + 24 * 3600 * 1000);
@@ -1243,8 +1239,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const udayalparamText = formatUdayalparamNazhika(actualSunriseUtcMs, nakEndMs);
 
             const currentNakCore = udayalparamText
-                ? `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}. ${udayalparamText} ${nRange}.`
-                : `നക്ഷത്രം ${nakNameMal}, ${padaWords[padaNum]}, ${nRange}.`;
+                ? `നക്ഷത്രം ${nakNameMal}, ${padaNum}-ാം പാദം. ${udayalparamText} ${nRange}.`
+                : `നക്ഷത്രം ${nakNameMal}, ${padaNum}-ാം പാദം, ${nRange}.`;
 
             const nextNakIdx = (nakIdx + 1) % 27;
             const nextNakNameMal = nakshatraListMal[nextNakIdx];
