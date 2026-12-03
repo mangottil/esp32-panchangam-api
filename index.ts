@@ -786,7 +786,8 @@ async function fetchNasaPanchangData(
     lng: number = 75.8893691
 ) {
     const defaultSunriseUtcMs = Date.UTC(year, month - 1, day, 0, 30, 0);
-    const startDateStr = formatDateStr(defaultSunriseUtcMs - 36 * 3600 * 1000);
+    // പിന്നിലോട്ട് 24 മണിക്കൂർ (-24h) മുതൽ മുന്നിലോട്ട് 48 മണിക്കൂർ (+48h) വരെ സമയപരിധി
+    const startDateStr = formatDateStr(defaultSunriseUtcMs - 24 * 3600 * 1000);
     const stopDateStr = formatDateStr(defaultSunriseUtcMs + 48 * 3600 * 1000);
 
     let ephemBundle = await queryNasaHorizonsForCoord(startDateStr, stopDateStr, lat, lng).catch(() => null);
