@@ -330,12 +330,12 @@ function minsToTime(m: number): string {
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
-// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 74 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ സൂക്ഷിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
-function enforceEsp32ChunkLimit(text: string, maxBytes: number = 74): string {
+// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ (75-ൽ എത്താതെ) സ്വാഭാവിക വിരാമത്തോടെ മുറിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
+function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const tokens = text.split(/([,.])/);
     let result = "";
-    const noSplitAfter = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി", "മുതൽ", "ആരംഭിക്കുന്നത്", "ഒഴിവാക്കേണ്ട"]);
-    const noSplitBefore = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "മുതൽ", "വരെ", "ദിശ"]);
+    const noSplitAfter = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി"]);
+    const noSplitBefore = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം"]);
 
     for (let i = 0; i < tokens.length; i += 2) {
         const segment = tokens[i];
@@ -352,17 +352,16 @@ function enforceEsp32ChunkLimit(text: string, maxBytes: number = 74): string {
         for (let idx = 0; idx < words.length; idx++) {
             const w = words[idx];
             const prevWord = current ? current.split(/\s+/).pop() || "" : "";
-            const nextWord = words[idx + 1] || "";
             const isNumeric = /^\d+$/.test(w) || /^\d+$/.test(prevWord);
             const mustKeepTogether =
                 isNumeric ||
                 noSplitAfter.has(prevWord) ||
-                noSplitBefore.has(w) ||
-                noSplitAfter.has(w) ||
-                noSplitBefore.has(nextWord);
+                noSplitBefore.has(w);
 
             const candidate = current ? `${current} ${w}` : w;
-            if (!current || Buffer.byteLength(candidate, 'utf8') <= maxBytes || mustKeepTogether) {
+            if (!current || Buffer.byteLength(candidate, 'utf8') <= maxBytes) {
+                current = candidate;
+            } else if (mustKeepTogether && Buffer.byteLength(candidate, 'utf8') <= maxBytes + 14) {
                 current = candidate;
             } else {
                 subChunks.push(current);
@@ -802,7 +801,6 @@ async function fetchNasaPanchangData(
 
     const { moonSeries, sunSeries, moonRiseSetEvents, sunRiseSetEvents, planetDatabase } = ephemBundle;
 
-    // ഓരോ Moon ടൈംസ്റ്റാമ്പിനും കൃത്യമായ Sun ലോംഗിറ്റ്യൂഡ് ഇന്റർപോളേഷൻ/ലുക്കപ്പ് വഴി tithiDiffSeries & yogaSumSeries നിർമ്മിക്കുന്നു
     const tithiDiffSeries: EphemPoint[] = [];
     const yogaSumSeries: EphemPoint[] = [];
     if (moonSeries.length > 0 && sunSeries.length > 0) {
@@ -1142,7 +1140,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const hasSun = nasaData.sunSeries.length > 0;
             const sunLonSunrise = hasSun ? getValueAtMs(nasaData.sunSeries, actualSunriseUtcMs) : 0;
 
-            // സൂര്യ-ചന്ദ്ര ഡാറ്റാ കൃത്യത പരിശോധന (tithiDiffSeries ഉണ്ടെങ്കിൽ മാത്രം പ്രകാശമാനതയും തിഥിയും കണക്കാക്കുന്നു)
             const hasValidTithiSeries = hasSun && nasaData.tithiDiffSeries.length >= 4;
             const sunriseTithiDiff = hasValidTithiSeries
                 ? getValueAtMs(nasaData.tithiDiffSeries, actualSunriseUtcMs)
@@ -1553,7 +1550,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             .replace(/\s+/g, " ")
             .trim();
 
-        const textToSpeak = enforceEsp32ChunkLimit(rawSpeech, 74);
+        const textToSpeak = enforceEsp32ChunkLimit(rawSpeech, 72);
 
         res.json({ speech: textToSpeak });
 
