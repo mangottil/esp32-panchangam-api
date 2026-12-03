@@ -288,6 +288,7 @@ function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: stri
     const d = new Date(roundedUtcMs + istOffsetMs);
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
+    const yr = d.getUTCFullYear();
     const h = d.getUTCHours();
     const min = d.getUTCMinutes();
 
@@ -300,8 +301,7 @@ function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: stri
         ? `${period}${h12} മണി`
         : `${period}${h12} മണി ${min} മിനിറ്റ്`;
 
-    const monthName = malGregorianMonthMap[m] || String(m);
-    const dateText = `${monthName} ${formatMalayalamOrdinalDate(day)}`;
+    const dateText = `${day}/${m}/${yr}`;
 
     return {
         dateText,
@@ -402,7 +402,7 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && amritaSiddhiMap[dayIndex] === nakIdx) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`അമൃതസിദ്ധയോഗം. പുതിയ കാര്യങ്ങൾക്ക് നല്ല യോഗം, ഈ ${nakName} നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
+        parts.push(`അമൃതസിദ്ധയോഗം. പുതിയ കാര്യങ്ങൾക്ക് നല്ല യോഗം, ${nakName} നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
     }
 
     const siddhaMap: { [key: number]: number[] } = {
@@ -416,7 +416,7 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && (siddhaMap[dayIndex] || []).includes(nakIdx) && amritaSiddhiMap[dayIndex] !== nakIdx) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`സിദ്ധയോഗം. കാര്യവിജയത്തിന് നല്ല യോഗം, ഈ ${nakName} നക്ഷത്രക്കാർക്ക് അനുകൂലം.`);
+        parts.push(`സിദ്ധയോഗം. കാര്യവിജയത്തിന് നല്ല യോഗം, ${nakName} നക്ഷത്രക്കാർക്ക് അനുകൂലം.`);
     }
 
     const sarvarthaMap: { [key: number]: number[] } = {
@@ -430,18 +430,18 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
     };
     if (nakIdx !== -1 && (sarvarthaMap[dayIndex] || []).includes(nakIdx)) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`സർവ്വാർത്ഥസിദ്ധയോഗം. പ്രധാന കാര്യങ്ങൾക്ക് നല്ല പിന്തുണ, ഈ ${nakName} നക്ഷത്രക്കാർക്ക് ഗുണകരം.`);
+        parts.push(`സർവ്വാർത്ഥസിദ്ധയോഗം. പ്രധാന കാര്യങ്ങൾക്ക് നല്ല പിന്തുണ, ${nakName} നക്ഷത്രക്കാർക്ക് ഗുണകരം.`);
     }
 
     const raviNaks = [2, 3, 4, 6, 7, 11, 12, 16, 21];
     if (nakIdx !== -1 && (dayIndex === 0 || raviNaks.includes(nakIdx))) {
         const nakName = nakshatraListMal[nakIdx];
-        parts.push(`രവിയോഗം. തടസ്സങ്ങൾ നീങ്ങാൻ നല്ലത്, ഈ ${nakName} നക്ഷത്രക്കാർക്ക് ബലം.`);
+        parts.push(`രവിയോഗം. തടസ്സങ്ങൾ നീങ്ങാൻ നല്ലത്, ${nakName} നക്ഷത്രക്കാർക്ക് ബലം.`);
     }
 
     if (nakIdx === 7 && (dayIndex === 4 || dayIndex === 0)) {
         const label = dayIndex === 4 ? "ഗുരുപുഷ്യയോഗം" : "അമൃതപുഷ്യയോഗം";
-        parts.push(`${label}. ഐശ്വര്യത്തിനും നേട്ടങ്ങൾക്കും ശ്രേഷ്ഠം, ഈ പൂയം നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
+        parts.push(`${label}. ഐശ്വര്യത്തിനും നേട്ടങ്ങൾക്കും ശ്രേഷ്ഠം, പൂയം നക്ഷത്രക്കാർക്ക് വിശേഷ ഗുണം.`);
     }
 
     return parts.join(" ");
@@ -461,7 +461,7 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
 
     const chandrabalamText = [
         `ചന്ദ്രബലം. 4-ാം കൂറായ ${r4Name} രാശിയിലെ ${r4Stars}, 12-ാം കൂറായ ${r12Name} രാശിയിലെ ${r12Stars}, എന്നിവ യാത്രകളിലും, സാമ്പത്തിക കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.`,
-        `8-ാം കൂറായ ${r8Name} രാശിയിലെ ${r8Stars}, തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ഈ ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
+        `8-ാം കൂറായ ${r8Name} രാശിയിലെ ${r8Stars}, തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
     ].join(" ");
 
     const cautionStars: string[] = [];
@@ -473,7 +473,7 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     }
     const allCaution = cautionStars.join(", ");
 
-    const tarabalamText = `താരാബലം. ഈ ${allCaution} നക്ഷത്രക്കാർ ശ്രദ്ധിക്കുക. മറ്റുള്ളവർക്ക് അനുകൂലം.`;
+    const tarabalamText = `താരാബലം. ${allCaution} നക്ഷത്രക്കാർ ശ്രദ്ധിക്കുക. മറ്റുള്ളവർക്ക് അനുകൂലം.`;
 
     return { chandrabalamText, tarabalamText };
 }
