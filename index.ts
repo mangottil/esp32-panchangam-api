@@ -331,7 +331,7 @@ function minsToTime(m: number): string {
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
-// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ (75-ൽ എത്താതെ) സ്വാഭാവിക വിരാമത്തോടെ മുറിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
+// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ (75-ൽ എത്താതെ) പദങ്ങൾ മുറിയാതെ സ്വാഭാവിക വിരാമത്തോടെ മുറിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const tokens = text.split(/([,.])/);
     let result = "";
@@ -727,6 +727,39 @@ function crossMatchSunriseSunset(
     return { sunrise: resolvedSunrise, sunset: resolvedSunset };
 }
 
+function sleepMs(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function querySingleHorizonsTarget(
+    commandId: string,
+    startDateStr: string,
+    stopDateStr: string,
+    stepSize: string,
+    siteCoordParam: string,
+    retries: number = 2
+): Promise<{ points: EphemPoint[]; riseSetEvents: RiseSetEvent[] }> {
+    const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&${siteCoordParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${stepSize}'&QUANTITIES='1,4,20,31'`;
+
+    for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+            const resp = await axios.get(url, { timeout: 20000 });
+            const parsed = parseHorizonsFlexible(resp?.data?.result || "");
+            if (parsed.points.length >= 2) {
+                return parsed;
+            }
+        } catch (err: any) {
+            if (attempt === retries) {
+                console.warn(`Horizons target ${commandId} failed after ${retries + 1} attempts: ${err?.message || 'unknown'}`);
+            }
+        }
+        if (attempt < retries) {
+            await sleepMs(350 * (attempt + 1));
+        }
+    }
+    return { points: [], riseSetEvents: [] };
+}
+
 async function queryNasaHorizonsForCoord(
     startDateStr: string,
     stopDateStr: string,
@@ -740,9 +773,11 @@ async function queryNasaHorizonsForCoord(
     planetDatabase: Record<string, PlanetDatabaseEntry>;
 } | null> {
     const siteCoordParam = `SITE_COORD='${lng},${lat},0.012'`;
-    const targets: Array<{ key: string; commandId: string; nameMal: string; stepSize: string }> = [
+    const coreTargets: Array<{ key: string; commandId: string; nameMal: string; stepSize: string }> = [
         { key: 'moon', commandId: '301', nameMal: 'ചന്ദ്രൻ', stepSize: '15m' },
-        { key: 'sun', commandId: '10', nameMal: 'സൂര്യൻ', stepSize: '15m' },
+        { key: 'sun', commandId: '10', nameMal: 'സൂര്യൻ', stepSize: '15m' }
+    ];
+    const extraTargets: Array<{ key: string; commandId: string; nameMal: string; stepSize: string }> = [
         { key: 'mercury', commandId: '199', nameMal: 'ബുധൻ', stepSize: '1h' },
         { key: 'venus', commandId: '299', nameMal: 'ശുക്രൻ', stepSize: '1h' },
         { key: 'mars', commandId: '499', nameMal: 'ചൊവ്വ', stepSize: '1h' },
@@ -750,22 +785,31 @@ async function queryNasaHorizonsForCoord(
         { key: 'saturn', commandId: '699', nameMal: 'ശനി', stepSize: '1h' }
     ];
 
-    const responses = await Promise.all(
-        targets.map((t) => {
-            const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${t.commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&${siteCoordParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${t.stepSize}'&QUANTITIES='1,4,20,31'`;
-            return axios.get(url, { timeout: 15000 }).catch(() => ({ data: { result: "" } }));
-        })
+    const coreResults = await Promise.all(
+        coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, siteCoordParam, 2))
+    );
+
+    const extraResults = await Promise.all(
+        extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, siteCoordParam, 1))
     );
 
     const planetDatabase: Record<string, PlanetDatabaseEntry> = {};
-    for (let i = 0; i < targets.length; i++) {
-        const t = targets[i];
-        const parsed = parseHorizonsFlexible(responses[i]?.data?.result || "");
+    for (let i = 0; i < coreTargets.length; i++) {
+        const t = coreTargets[i];
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
-            series: parsed.points,
-            riseSetEvents: parsed.riseSetEvents
+            series: coreResults[i].points,
+            riseSetEvents: coreResults[i].riseSetEvents
+        };
+    }
+    for (let i = 0; i < extraTargets.length; i++) {
+        const t = extraTargets[i];
+        planetDatabase[t.key] = {
+            commandId: t.commandId,
+            nameMal: t.nameMal,
+            series: extraResults[i].points,
+            riseSetEvents: extraResults[i].riseSetEvents
         };
     }
 
