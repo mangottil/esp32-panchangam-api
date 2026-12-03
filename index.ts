@@ -334,8 +334,7 @@ function minsToTime(m: number): string {
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const tokens = text.split(/([,.])/);
     let result = "";
-    const noSplitAfter = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി"]);
-    const noSplitBefore = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം"]);
+    const unitWords = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി"]);
 
     for (let i = 0; i < tokens.length; i += 2) {
         const segment = tokens[i];
@@ -352,11 +351,11 @@ function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
         for (let idx = 0; idx < words.length; idx++) {
             const w = words[idx];
             const prevWord = current ? current.split(/\s+/).pop() || "" : "";
-            const isNumeric = /^\d+$/.test(w) || /^\d+$/.test(prevWord);
+            const isNumeric = /^\d+(?:-ാം)?$/.test(w) || /^\d+(?:-ാം)?$/.test(prevWord);
             const mustKeepTogether =
                 isNumeric ||
-                noSplitAfter.has(prevWord) ||
-                noSplitBefore.has(w);
+                unitWords.has(prevWord) ||
+                unitWords.has(w);
 
             const candidate = current ? `${current} ${w}` : w;
             if (!current || Buffer.byteLength(candidate, 'utf8') <= maxBytes) {
@@ -488,6 +487,7 @@ interface FreeAstroCollectedData {
     rahuEnd: string;
     nakshatraMal: string;
     tithiMal: string;
+    pakshaRaw: string;
     weekdayNum: number;
     sunSignId?: number;
     sunDegree?: number;
@@ -683,6 +683,7 @@ function collectFreeAstroData(rawData: any, fallbackWeekdayNum: number): FreeAst
     const root = rawData?.data || rawData?.result || rawData || {};
     const nakRaw = root?.nakshatra?.name || root?.request_time_panchang?.nakshatra?.name || "";
     const tithiRaw = root?.tithi?.name || root?.request_time_panchang?.tithi?.name || "";
+    const pakshaRaw = String(root?.paksha?.name || root?.paksha || root?.request_time_panchang?.paksha?.name || root?.request_time_panchang?.paksha || "").toLowerCase();
     const sunSignRaw = root?.request_time_panchang?.sun_sign?.sun_sign_id ?? root?.request_time_panchang?.sun_sign?.sign_id ?? root?.sun_sign?.id;
     const sunDegRaw = root?.request_time_panchang?.sun_sign?.degree ?? root?.sun_sign?.degree;
     const moonSignRaw = root?.request_time_panchang?.moon_sign?.moon_sign_id ?? root?.moon_sign?.id;
@@ -698,6 +699,7 @@ function collectFreeAstroData(rawData: any, fallbackWeekdayNum: number): FreeAst
         rahuEnd,
         nakshatraMal: nakshatraMap[nakRaw] || nakRaw || "",
         tithiMal: tithiMap[tithiRaw] || tithiRaw || "",
+        pakshaRaw,
         weekdayNum: Number(root?.weekday?.number) || fallbackWeekdayNum,
         sunSignId: sunSignRaw !== undefined ? Number(sunSignRaw) : undefined,
         sunDegree: sunDegRaw !== undefined ? Number(sunDegRaw) : undefined,
@@ -771,7 +773,7 @@ async function queryNasaHorizonsForCoord(
     const moonRiseSetEvents = planetDatabase.moon.riseSetEvents;
     const sunRiseSetEvents = planetDatabase.sun.riseSetEvents;
 
-    if (moonSeries.length < 4 && sunSeries.length < 4) {
+    if (moonSeries.length < 2 && sunSeries.length < 2) {
         return null;
     }
 
@@ -1141,10 +1143,15 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const hasSun = nasaData.sunSeries.length > 0;
             const sunLonSunrise = hasSun ? getValueAtMs(nasaData.sunSeries, actualSunriseUtcMs) : 0;
 
-            const hasValidTithiSeries = hasSun && nasaData.tithiDiffSeries.length >= 4;
+            const hasValidTithiSeries = hasSun && nasaData.tithiDiffSeries.length >= 2;
+            const fallbackDiffFromSeries = hasSun
+                ? ((getValueAtMs(nasaData.moonSeries, actualSunriseUtcMs) - sunLonSunrise) % 360 + 360) % 360
+                : undefined;
+
             const sunriseTithiDiff = hasValidTithiSeries
                 ? getValueAtMs(nasaData.tithiDiffSeries, actualSunriseUtcMs)
-                : ((getValueAtMs(nasaData.moonSeries, actualSunriseUtcMs) - sunLonSunrise) % 360 + 360) % 360;
+                : (fallbackDiffFromSeries ?? 0);
+
             const sunriseTithiIdx = Math.floor(sunriseTithiDiff / 12.0) % 30;
             const sunriseTithiEndMs = hasValidTithiSeries
                 ? (findCrossingMs(nasaData.tithiDiffSeries, actualSunriseUtcMs, ((sunriseTithiIdx + 1) * 12.0) % 360, 'forward') ?? (actualSunriseUtcMs + 20 * 3600 * 1000))
@@ -1157,20 +1164,34 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 : sunriseTithiDiff;
 
             let tithiIdx = Math.floor(tithiDiff / 12.0) % 30;
-            if (!hasValidTithiSeries && freeAstro.tithiMal) {
+            const isWaningByApi = freeAstro.pakshaRaw.includes("krishna") || freeAstro.pakshaRaw.includes("waning") || freeAstro.pakshaRaw.includes("കറുത്ത");
+            const isWaxingByApi = freeAstro.pakshaRaw.includes("shukla") || freeAstro.pakshaRaw.includes("waxing") || freeAstro.pakshaRaw.includes("വെളുത്ത");
+
+            if (!hasValidTithiSeries && fallbackDiffFromSeries === undefined && freeAstro.tithiMal) {
                 const apiTIdx = tithiListMal.indexOf(freeAstro.tithiMal);
-                if (apiTIdx !== -1) tithiIdx = apiTIdx;
+                if (apiTIdx !== -1) {
+                    tithiIdx = isWaningByApi && apiTIdx < 15 ? apiTIdx + 15 : apiTIdx;
+                }
             }
             activeTithiIdx = tithiIdx;
 
-            const tithiNameMal = hasValidTithiSeries
+            const tithiNameMal = (hasValidTithiSeries || fallbackDiffFromSeries !== undefined)
                 ? (tithiListMal[tithiIdx] || freeAstro.tithiMal || "പ്രഥമ")
                 : (freeAstro.tithiMal || tithiListMal[tithiIdx] || "പ്രഥമ");
 
             if (freeAstro.tithiMal && freeAstro.tithiMal !== tithiNameMal) {
                 console.warn(`Cross-match note (Tithi): FreeAstroAPI=${freeAstro.tithiMal}, NASA JPL=${tithiNameMal}`);
             }
-            pakshamText = tithiIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+
+            if (hasValidTithiSeries || fallbackDiffFromSeries !== undefined) {
+                pakshamText = tithiDiff >= 180 ? "കറുത്ത പക്ഷം." : "വെളുത്ത പക്ഷം.";
+            } else if (isWaningByApi) {
+                pakshamText = "കറുത്ത പക്ഷം.";
+            } else if (isWaxingByApi) {
+                pakshamText = "വെളുത്ത പക്ഷം.";
+            } else {
+                pakshamText = tithiIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+            }
 
             const tithiStartMs = hasValidTithiSeries
                 ? (findCrossingMs(nasaData.tithiDiffSeries, refTithiMs, tithiIdx * 12.0, 'backward') ?? refTithiMs)
@@ -1261,7 +1282,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 }
             }
 
-            if (hasValidTithiSeries) {
+            if (hasValidTithiSeries || fallbackDiffFromSeries !== undefined) {
                 const illumPct = Math.round(((1 - Math.cos((tithiDiff * Math.PI) / 180)) / 2) * 100);
                 illuminationText = `ചന്ദ്രൻ ${illumPct} ശതമാനം പ്രകാശമാനം.`;
             }
@@ -1439,12 +1460,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         } else {
             const nakshatraMal = freeAstro.nakshatraMal || "ലഭ്യമല്ല";
             nakshatraDetailText = `നക്ഷത്രം ${nakshatraMal}.`;
+            const isWaningByApi = freeAstro.pakshaRaw.includes("krishna") || freeAstro.pakshaRaw.includes("waning") || freeAstro.pakshaRaw.includes("കറുത്ത");
+            const isWaxingByApi = freeAstro.pakshaRaw.includes("shukla") || freeAstro.pakshaRaw.includes("waxing") || freeAstro.pakshaRaw.includes("വെളുത്ത");
+
             if (freeAstro.tithiMal) {
                 tithiDetailText = `തിഥി ${freeAstro.tithiMal}.`;
                 const foundTIdx = tithiListMal.indexOf(freeAstro.tithiMal);
                 if (foundTIdx !== -1) {
-                    activeTithiIdx = foundTIdx;
-                    pakshamText = foundTIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
+                    const resolvedTIdx = isWaningByApi && foundTIdx < 15 ? foundTIdx + 15 : foundTIdx;
+                    activeTithiIdx = resolvedTIdx;
+                    if (isWaningByApi) pakshamText = "കറുത്ത പക്ഷം.";
+                    else if (isWaxingByApi) pakshamText = "വെളുത്ത പക്ഷം.";
+                    else pakshamText = resolvedTIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
                 }
             }
 
