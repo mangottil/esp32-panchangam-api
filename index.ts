@@ -397,7 +397,7 @@ function minsToTime(m: number): string {
 
 // ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ ബഫർ മാർജിനോടെയും സമയഘടകങ്ങൾ മുറിയാതെയും മുറിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
-    const safeBufferLimit = Math.max(48, maxBytes - 4); // ESP32 ബഫർ മാർജിൻ (68 ബൈറ്റ്സ് ടാർഗെറ്റ്, 72 ബൈറ്റ്സ് ഹാർഡ് പരിധി)
+    const safeBufferLimit = Math.max(48, maxBytes - 4);
     const tokens = text.split(/([,.])/);
     let result = "";
     const unitWords = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി", "AM", "PM"]);
@@ -532,7 +532,7 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     return { chandrabalamText, tarabalamText };
 }
 
-// തിരൂർ (10.9469699°N, 75.8893691°E) ലാറ്റിറ്റ്യൂഡ്-ലോഞ്ചിറ്റ്യൂഡ് അടിസ്ഥാനമാക്കിയുള്ള തിരുക്കണിത ഉദയാസ്തമയ ഗണിതം
+// തിരൂർ (10.9469699°N, 75.8893691°E) ലാറ്റിറ്റ്യൂഡ്-ലോഞ്ചിറ്റ്യൂഡ് അടിസ്ഥാനമാക്കിയുള്ള തിരുക്കണിത ഉദയാസ്തമയ ഗണിതം (3-ാം സ്ഥാനം: fallback മാത്രം)
 function computeTirurSunriseSunset(year: number, month: number, day: number, lat: number, lng: number): { sunrise: string; sunset: string } {
     const utcMidnightToday = Date.UTC(year, month - 1, day, 0, 0, 0);
     const utcJan1 = Date.UTC(year, 0, 1, 0, 0, 0);
@@ -790,7 +790,6 @@ function findCrossingMs(
         const tCurr = direction === 'backward' ? refMs - i * stepMs : refMs + i * stepMs;
         const dCurr = wrapSignedAngleDeg(getValueAtMs(series, tCurr) - normTarget);
 
-        // 180° എതിർവശത്തെ wrap-around ജമ്പ് ഒഴിവാക്കാൻ ചെറിയ വ്യതിയാനം മാത്രം ക്രോസിംഗായി പരിഗണിക്കുന്നു
         const adjacentStep = Math.abs(dCurr - dPrev) < 90;
         if (adjacentStep && ((dPrev <= 0 && dCurr >= 0) || (dPrev >= 0 && dCurr <= 0))) {
             let a = Math.min(tPrev, tCurr);
@@ -846,17 +845,17 @@ function collectFreeAstroData(rawData: any, fallbackWeekdayNum: number): FreeAst
     };
 }
 
-// തിരൂർ തിരുക്കണിത ഉദയാസ്തമയത്തിന് മുൻഗണന (FreeAstroAPI-യിലെയോ limb-offset-ലെയോ വ്യതിയാനങ്ങൾ ഒഴിവാക്കാൻ)
+// മുൻഗണന ക്രമം: 1) FreeAstroAPI -> 2) NASA JPL Horizons -> 3) തിരുക്കണിത ജ്യാമിതീയ ഫോർമുല (fallback)
 function resolveTirurSunriseSunset(
-    geoSunrise: string,
-    geoSunset: string,
+    apiSunrise: string,
+    apiSunset: string,
     nasaSunrise: string,
     nasaSunset: string,
-    apiSunrise: string,
-    apiSunset: string
+    geoSunrise: string,
+    geoSunset: string
 ): { sunrise: string; sunset: string } {
-    const resolvedSunrise = geoSunrise || nasaSunrise || apiSunrise || "";
-    const resolvedSunset = geoSunset || nasaSunset || apiSunset || "";
+    const resolvedSunrise = apiSunrise || nasaSunrise || geoSunrise || "";
+    const resolvedSunset = apiSunset || nasaSunset || geoSunset || "";
     return { sunrise: resolvedSunrise, sunset: resolvedSunset };
 }
 
@@ -974,7 +973,6 @@ async function fetchNasaPanchangData(
     lng: number = 75.8893691
 ) {
     const defaultSunriseUtcMs = Date.UTC(year, month - 1, day, 0, 30, 0);
-    // പിന്നിലോട്ട് 24 മണിക്കൂർ (-24h) മുതൽ മുന്നിലോട്ട് 72 മണിക്കൂർ (+72h) വരെ സുരക്ഷിത സമയപരിധി
     const startDateStr = formatDateStr(defaultSunriseUtcMs - 24 * 3600 * 1000);
     const stopDateStr = formatDateStr(defaultSunriseUtcMs + 72 * 3600 * 1000);
 
@@ -1101,12 +1099,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         }
 
         const verifiedSunTimes = resolveTirurSunriseSunset(
-            geoSunTimes.sunrise,
-            geoSunTimes.sunset,
+            freeAstro.sunrise,
+            freeAstro.sunset,
             nasaSunriseHHMM,
             nasaSunsetHHMM,
-            freeAstro.sunrise,
-            freeAstro.sunset
+            geoSunTimes.sunrise,
+            geoSunTimes.sunset
         );
 
         const weekdayNum = freeAstro.weekdayNum;
