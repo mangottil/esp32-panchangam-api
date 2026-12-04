@@ -314,7 +314,7 @@ function formatNumericalLunarEventIst(utcMs: number): string {
     return `${day}/${m}/${yr} ${hh}:${mm} ${mer}`;
 }
 
-// മിനിറ്റ് ട്രങ്കേഷൻ (Math.floor) — ജ്യോതിഷദീപ്തി / ദൃക്പഞ്ചാംഗ സമയങ്ങളോട് 0 മിനിറ്റ് വ്യത്യാസത്തിൽ ഒത്തുപോകാൻ
+// ജ്യോതിഷദീപ്തി / ദൃക്പഞ്ചാംഗ സമയങ്ങളോട് 0-1 മിനിറ്റ് കൃത്യതയിൽ ഒത്തുപോകാൻ മിനിറ്റ് ട്രങ്കേഷൻ (Math.floor)
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
     const truncatedUtcMs = Math.floor(utcMs / 60000) * 60000;
     const istOffsetMs = 5.5 * 3600 * 1000;
@@ -390,9 +390,9 @@ function timeToMins(t: string): number {
 }
 
 function minsToTime(m: number): string {
-    const normalized = ((m % 1440) + 1440) % 1440;
+    const normalized = ((Math.round(m) % 1440) + 1440) % 1440;
     const h = Math.floor(normalized / 60);
-    const mins = Math.floor(normalized % 60);
+    const mins = normalized % 60;
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
@@ -656,7 +656,7 @@ function parseDmsToDeg(dmsStr: string): number | undefined {
     return sign * (Math.abs(deg) + (min / 60.0) + (sec / 3600.0));
 }
 
-function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' | 'topocentric_local' = 'topocentric_local'): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
+function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' | 'topocentric_local' = 'geocentric_ecliptic'): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
     const soeIdx = resultText.indexOf("$$SOE");
     const eoeIdx = resultText.indexOf("$$EOE");
     if (soeIdx === -1 || eoeIdx === -1) return { points: [], riseSetEvents: [] };
@@ -683,13 +683,22 @@ function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' |
         const utcMs = Date.UTC(yr, mo, dy, hr, mn, sc);
         const tail = line.slice(dtMatch[0].length).trim();
 
-        // Horizons QUANTITIES='4' rise ('r') / set ('s') മാർക്കർ കൃത്യമായി എടുക്കുക
-        const endMarkerMatch = tail.match(/\s([rs])(?:\s|$)/i) || line.match(/\s([rs])$/i);
-        const markerCode = ((dtMatch[8] || endMarkerMatch?.[1] || "")).toLowerCase();
-        if (markerCode === 'r' || markerCode === 's') {
-            riseSetEvents.push({ utcMs, type: markerCode });
+        // Rise ('r') / Set ('s') ഇവന്റ് മാർക്കർ (QUANTITIES='4' + R_T_S_ONLY='TVH')
+        if (mode === 'topocentric_local') {
+            const flagChar = (dtMatch[8] || "").toLowerCase();
+            if (flagChar === 'r' || flagChar === 's') {
+                riseSetEvents.push({ utcMs, type: flagChar });
+            } else {
+                const tokenParts = tail.split(/\s+/);
+                const firstTok = (tokenParts[0] || "").toLowerCase();
+                if (firstTok === 'r' || firstTok === 's') {
+                    riseSetEvents.push({ utcMs, type: firstTok });
+                }
+            }
+            continue;
         }
 
+        // ജിയോസെൻട്രിക് എക്ലിപ്റ്റിക് രേഖാംശം (QUANTITIES='31', CENTER='500@399')
         const decMatch = tail.match(/([+-]\d{1,2}\s+\d{2}\s+\d{2}(?:\.\d+)?)/);
         const decDeg = decMatch ? parseDmsToDeg(decMatch[1]) : undefined;
 
@@ -697,39 +706,12 @@ function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' |
         let tropLon: number | undefined;
         let rangeAu: number | undefined;
 
-        if (mode === 'geocentric_ecliptic') {
-            for (const tok of numericTokens) {
-                if (tok.includes('e') || tok.includes('E')) continue;
-                const val = parseFloat(tok);
-                if (!isNaN(val) && val >= 0 && val < 360) {
-                    tropLon = val;
-                    break;
-                }
-            }
-        } else {
-            if (numericTokens.length >= 2) {
-                const lastNum = parseFloat(numericTokens[numericTokens.length - 1]);
-                const secondLastNum = parseFloat(numericTokens[numericTokens.length - 2]);
-                if (Math.abs(lastNum) <= 90 && secondLastNum >= 0 && secondLastNum < 360) {
-                    tropLon = secondLastNum;
-                } else if (lastNum >= 0 && lastNum < 360) {
-                    tropLon = lastNum;
-                } else {
-                    for (const tok of numericTokens) {
-                        const val = parseFloat(tok);
-                        if (!isNaN(val) && val >= 0 && val < 360) {
-                            tropLon = val;
-                            break;
-                        }
-                    }
-                }
-                const deltaCandidate = numericTokens.find((tok) => {
-                    const v = parseFloat(tok);
-                    return v > 0.001 && v < 50 && !tok.includes('e') && !tok.includes('E');
-                });
-                if (deltaCandidate) rangeAu = parseFloat(deltaCandidate);
-            } else if (numericTokens.length === 1) {
-                tropLon = parseFloat(numericTokens[0]);
+        for (const tok of numericTokens) {
+            if (tok.includes('e') || tok.includes('E')) continue;
+            const val = parseFloat(tok);
+            if (!isNaN(val) && val >= 0 && val < 360) {
+                tropLon = val;
+                break;
             }
         }
 
@@ -885,7 +867,8 @@ async function querySingleHorizonsTarget(
     mode: 'geocentric_ecliptic' | 'topocentric_local',
     retries: number = 2
 ): Promise<{ points: EphemPoint[]; riseSetEvents: RiseSetEvent[] }> {
-    const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&${centerParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${stepSize}'&QUANTITIES='${quantities}'`;
+    const rtsParam = mode === 'topocentric_local' ? `&R_T_S_ONLY='TVH'` : ``;
+    const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&${centerParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${stepSize}'&QUANTITIES='${quantities}'${rtsParam}`;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
@@ -906,7 +889,6 @@ async function querySingleHorizonsTarget(
     return { points: [], riseSetEvents: [] };
 }
 
-// ടോപ്പോസെൻട്രിക് (ഭൗമോപരിതലത്തിൽ നിന്ന് തിരൂരിലേക്ക് കാണുന്ന സ്ഥാനം: CENTER='coord@399', QUANTITIES='31') ഉപയോഗിച്ച് കൃത്യത ഉറപ്പാക്കുന്നു
 async function queryNasaHorizonsForCoord(
     startDateStr: string,
     stopDateStr: string,
@@ -919,6 +901,7 @@ async function queryNasaHorizonsForCoord(
     sunRiseSetEvents: RiseSetEvent[];
     planetDatabase: Record<string, PlanetDatabaseEntry>;
 } | null> {
+    const geoCenterParam = `CENTER='500@399'`;
     const topoCenterParam = `CENTER='coord@399'&SITE_COORD='${lng},${lat},0.012'`;
 
     const coreTargets: Array<{ key: string; commandId: string; nameMal: string; stepSize: string }> = [
@@ -933,14 +916,14 @@ async function queryNasaHorizonsForCoord(
         { key: 'saturn', commandId: '699', nameMal: 'ശനി', stepSize: '1h' }
     ];
 
-    const [coreTopoResults, moonTopoEvents, sunTopoEvents, extraTopoResults] = await Promise.all([
+    const [coreGeoResults, moonTopoEvents, sunTopoEvents, extraGeoResults] = await Promise.all([
         Promise.all(
-            coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, topoCenterParam, '31', 'topocentric_local', 2))
+            coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 2))
         ),
-        querySingleHorizonsTarget('301', startDateStr, stopDateStr, '10m', topoCenterParam, '4', 'topocentric_local', 2),
-        querySingleHorizonsTarget('10', startDateStr, stopDateStr, '5m', topoCenterParam, '4', 'topocentric_local', 2),
+        querySingleHorizonsTarget('301', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 2),
+        querySingleHorizonsTarget('10', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 2),
         Promise.all(
-            extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, topoCenterParam, '31', 'topocentric_local', 1))
+            extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 1))
         )
     ]);
 
@@ -951,7 +934,7 @@ async function queryNasaHorizonsForCoord(
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
-            series: coreTopoResults[i].points,
+            series: coreGeoResults[i].points,
             riseSetEvents: evs
         };
     }
@@ -960,8 +943,8 @@ async function queryNasaHorizonsForCoord(
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
-            series: extraTopoResults[i].points,
-            riseSetEvents: extraTopoResults[i].riseSetEvents
+            series: extraGeoResults[i].points,
+            riseSetEvents: extraGeoResults[i].riseSetEvents
         };
     }
 
@@ -1130,28 +1113,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
 
-        // NASA JPL Horizons-ൽ നിന്ന് തിരൂരിന്റെ ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും
+        // NASA JPL Horizons (R_T_S_ONLY='TVH') വഴി തിരൂരിന്റെ കൃത്യമായ ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും
         let moonriseText = "";
         let moonsetText = "";
         if (nasaData && nasaData.moonRiseSetEvents.length > 0) {
-            const extendedMoonEvents = nasaData.moonRiseSetEvents.filter(
-                (ev) => ev.utcMs >= dayStartUtcMs - 6 * 3600 * 1000 && ev.utcMs <= dayEndUtcMs + 12 * 3600 * 1000
-            );
             const todayMoonEvents = nasaData.moonRiseSetEvents.filter(
                 (ev) => ev.utcMs >= dayStartUtcMs && ev.utcMs <= dayEndUtcMs
             );
-            const pickRiseOrSet = (type: 'r' | 's') => {
-                const sameDay = todayMoonEvents.filter((e) => e.type === type);
-                if (sameDay.length > 0) return sameDay[0];
-                const nextOrClosest = extendedMoonEvents.filter((e) => e.type === type);
-                if (nextOrClosest.length === 0) return undefined;
-                const upcoming = nextOrClosest.filter((e) => e.utcMs >= dayStartUtcMs);
-                if (upcoming.length > 0) return upcoming[0];
-                nextOrClosest.sort((a, b) => Math.abs(a.utcMs - nowUtcMs) - Math.abs(b.utcMs - nowUtcMs));
-                return nextOrClosest[0];
-            };
-            const mRiseEv = pickRiseOrSet('r');
-            const mSetEv = pickRiseOrSet('s');
+            const nextDayMoonEvents = nasaData.moonRiseSetEvents.filter(
+                (ev) => ev.utcMs > dayEndUtcMs && ev.utcMs <= dayEndUtcMs + 12 * 3600 * 1000
+            );
+            const mRiseEv = todayMoonEvents.find((e) => e.type === 'r') || nextDayMoonEvents.find((e) => e.type === 'r');
+            const mSetEv = todayMoonEvents.find((e) => e.type === 's') || nextDayMoonEvents.find((e) => e.type === 's');
             if (mRiseEv) {
                 moonriseText = `ചന്ദ്രോദയം ${formatNumericalLunarEventIst(mRiseEv.utcMs)}.`;
             }
@@ -1167,7 +1140,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let durmuhurthamStartRaw = "", durmuhurthamEndRaw = "";
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
-        // ശുദ്ധമായ സൂര്യോദയ-സൂര്യാസ്തമയ അഷ്ടാംശ/മുഹൂർത്ത ഗണിതം (അനാവശ്യ അഡ്ജസ്റ്റ്മെന്റുകൾ ഒഴിവാക്കി 100% ഒത്തുപോകാൻ)
+        // ശുദ്ധമായ സൂര്യോദയ-സൂര്യാസ്തമയ അഷ്ടാംശ/മുഹൂർത്ത ഗണിതം (ദൃക്പഞ്ചാംഗം / ജ്യോതിഷദീപ്തി സമയത്തോട് 0 മിനിറ്റ് വ്യത്യാസത്തിൽ)
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
             const dayLength = ssMins - srMins;
             const partLength = dayLength / 8;
@@ -1497,7 +1470,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
                 const karanaIdx2 = (karanaIdx1 + 1) % 60;
                 const karanaName2 = getKaranaLabel(karanaIdx2);
-                const k2StartMs = (Math.floor(k1EndMs / 60000) + 1) * 60000;
+                const k2StartMs = k1EndMs;
                 const k2EndMs = Math.max(k2StartMs + 60000, tithiEndMs);
 
                 if (karanaName1 !== karanaName2) {
