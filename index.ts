@@ -116,12 +116,6 @@ const tamMonthMap: { [key: number]: string } = {
     7: "ഐപ്പശി", 8: "കാർത്തിക", 9: "മാർകഴി", 10: "തൈ", 11: "മാശി", 12: "പാൻഗുനി"
 };
 
-const malGregorianMonthMap: { [key: number]: string } = {
-    1: "ജനുവരി", 2: "ഫെബ്രുവരി", 3: "മാർച്ച്", 4: "ഏപ്രിൽ",
-    5: "മെയ്", 6: "ജൂൺ", 7: "ജൂലൈ", 8: "ഓഗസ്റ്റ്",
-    9: "സെപ്റ്റംബർ", 10: "ഒക്ടോബർ", 11: "നവംബർ", 12: "ഡിസംബർ"
-};
-
 const njattuvelaList = [
     "അശ്വതി", "ഭരണി", "കാർത്തിക", "രോഹിണി", "മകയിരം", "തിരുവാതിര",
     "പുണർതം", "പൂയം", "ആയില്യം", "മകം", "പൂരം", "ഉത്രം",
@@ -211,14 +205,6 @@ function formatMalayalamOrdinalDate(dayNum: number): string {
 }
 
 // 12-മണിക്കൂർ ക്ലോക്ക് കാലസൂചനകൾ (24-മണിക്കൂർ മിനിറ്റ് അടിസ്ഥാനത്തിൽ):
-// 12:00 AM - 1:00 AM (0..60) -> അർദ്ധരാത്രി
-// 1:00 AM - 5:59 AM (61..359) -> പുലർച്ചെ
-// 6:00 AM - 7:00 AM (360..420) -> അതിരാവിലെ
-// 7:00 AM - 11:59 AM (421..719) -> രാവിലെ
-// 12:00 PM - 3:00 PM (720..900) -> ഉച്ചയ്ക്ക്
-// 3:00 PM - 5:40 PM (901..1060) -> വൈകുന്നേരം
-// 5:40 PM - 7:00 PM (1061..1140) -> സന്ധ്യയ്ക്ക്
-// 7:00 PM - 11:59 PM (1141..1439) -> രാത്രി
 function getMalayalamPeriod(h: number, m: number): string {
     const mins = ((h * 60 + m) % 1440 + 1440) % 1440;
     if (mins <= 60) return "അർദ്ധരാത്രി ";
@@ -280,6 +266,24 @@ function formatTimeSpoken(timeStr: string): string {
         return `${period}${h12} മണി`;
     }
     return `${period}${h12} മണി ${m} മിനിറ്റ്`;
+}
+
+// ചന്ദ്രോദയ-ചന്ദ്രാസ്തമയത്തിന് ബൈറ്റ്സ് കുറച്ച ന്യൂമറിക്കൽ ഫോർമാറ്റ് (D/M/YYYY + 12h + AM/PM)
+function formatNumericalLunarEventIst(utcMs: number): string {
+    const roundedUtcMs = Math.round(utcMs / 60000) * 60000;
+    const istOffsetMs = 5.5 * 3600 * 1000;
+    const d = new Date(roundedUtcMs + istOffsetMs);
+    const m = d.getUTCMonth() + 1;
+    const day = d.getUTCDate();
+    const yr = d.getUTCFullYear();
+    const h24 = d.getUTCHours();
+    const min = d.getUTCMinutes();
+    const mer = h24 >= 12 ? "PM" : "AM";
+    let h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    const hh = String(h12).padStart(2, '0');
+    const mm = String(min).padStart(2, '0');
+    return `${day}/${m}/${yr} ${hh}:${mm} ${mer}`;
 }
 
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
@@ -355,7 +359,7 @@ function minsToTime(m: number): string {
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const tokens = text.split(/([,.])/);
     let result = "";
-    const unitWords = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി"]);
+    const unitWords = new Set(["മണി", "മിനിറ്റ്", "മണിക്കൂർ", "നാഴിക", "വിനാഴിക", "ശതമാനം", "തിയ്യതി", "AM", "PM"]);
 
     for (let i = 0; i < tokens.length; i += 2) {
         const segment = tokens[i];
@@ -479,7 +483,7 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
 }
 
 // ==========================================
-// NASA JPL HORIZONS ASTRONOMY ENGINE (PATTARUPARAMBU, TIRUR)
+// THIRUKANITHAM / NASA JPL HORIZONS ASTRONOMY ENGINE (PATTARUPARAMBU, TIRUR)
 // ==========================================
 
 interface EphemPoint {
@@ -520,11 +524,13 @@ const monthAbbrToNum: { [key: string]: number } = {
     JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
 };
 
+// തിരുക്കണിതം / ലാഹിരി (ചിത്രപക്ഷ) അയനാംശം — ജ്യോതിഷദീപ്തി D9.3 (2026 ഡിസംബർ: ~24°13'59") റഫറൻസുമായി കൃത്യമായി ഒത്തുപോകുന്ന രീതിയിൽ
 function getLahiriAyanamsa(utcMs: number): number {
     const ttMs = utcMs + 69200;
     const jd = (ttMs / 86400000.0) + 2440587.5;
     const T = (jd - 2451545.0) / 36525.0;
 
+    // 2026-ൽ ~24°13'59" (24.23305°) ലഭിക്കുന്ന തിരുക്കണിത/ലാഹിരി പ്രീസെഷൻ മോഡൽ
     const meanAyanamsa = 23.8570923333 + (5029.0966 * T + 1.11113 * T * T) / 3600.0;
 
     const deg2rad = Math.PI / 180.0;
@@ -555,7 +561,8 @@ function parseDmsToDeg(dmsStr: string): number | undefined {
     return sign * (Math.abs(deg) + (min / 60.0) + (sec / 3600.0));
 }
 
-function parseHorizonsFlexible(resultText: string): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
+// ജിയോസെൻട്രിക് അപ്പാരന്റ് എക്ലിപ്റ്റിക് രേഖാംശം (ObsEcLon / EcLon) കൃത്യമായി വേർതിരിക്കുന്ന പാഴ്സർ
+function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' | 'topocentric_local' = 'geocentric_ecliptic'): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
     const soeIdx = resultText.indexOf("$$SOE");
     const eoeIdx = resultText.indexOf("$$EOE");
     if (soeIdx === -1 || eoeIdx === -1) return { points: [], riseSetEvents: [] };
@@ -593,21 +600,33 @@ function parseHorizonsFlexible(resultText: string): { points: EphemPoint[]; rise
         let tropLon: number | undefined;
         let rangeAu: number | undefined;
 
-        if (numericTokens.length >= 2) {
-            const lastNum = parseFloat(numericTokens[numericTokens.length - 1]);
-            const secondLastNum = parseFloat(numericTokens[numericTokens.length - 2]);
-            if (Math.abs(lastNum) <= 90 && secondLastNum >= -360 && secondLastNum <= 360) {
-                tropLon = secondLastNum;
-            } else {
-                tropLon = lastNum;
+        if (mode === 'geocentric_ecliptic') {
+            // QUANTITIES='31' (ObsEcLon, ObsEcLat) നൽകുമ്പോൾ ആദ്യ ഫ്ലോട്ടിംഗ് സംഖ്യയാണ് എക്ലിപ്റ്റിക് ലോഞ്ചിറ്റ്യൂഡ് (0..360)
+            for (const tok of numericTokens) {
+                if (tok.includes('e') || tok.includes('E')) continue;
+                const val = parseFloat(tok);
+                if (!isNaN(val) && val >= 0 && val < 360) {
+                    tropLon = val;
+                    break;
+                }
             }
-            const deltaCandidate = numericTokens.find((tok) => {
-                const v = parseFloat(tok);
-                return v > 0.001 && v < 50 && !tok.includes('e') && !tok.includes('E');
-            });
-            if (deltaCandidate) rangeAu = parseFloat(deltaCandidate);
-        } else if (numericTokens.length === 1) {
-            tropLon = parseFloat(numericTokens[0]);
+        } else {
+            if (numericTokens.length >= 2) {
+                const lastNum = parseFloat(numericTokens[numericTokens.length - 1]);
+                const secondLastNum = parseFloat(numericTokens[numericTokens.length - 2]);
+                if (Math.abs(lastNum) <= 90 && secondLastNum >= -360 && secondLastNum <= 360) {
+                    tropLon = secondLastNum;
+                } else {
+                    tropLon = lastNum;
+                }
+                const deltaCandidate = numericTokens.find((tok) => {
+                    const v = parseFloat(tok);
+                    return v > 0.001 && v < 50 && !tok.includes('e') && !tok.includes('E');
+                });
+                if (deltaCandidate) rangeAu = parseFloat(deltaCandidate);
+            } else if (numericTokens.length === 1) {
+                tropLon = parseFloat(numericTokens[0]);
+            }
         }
 
         if (tropLon === undefined || isNaN(tropLon)) continue;
@@ -666,18 +685,18 @@ function findCrossingMs(
     maxHours: number = 48
 ): number | null {
     if (series.length === 0) return null;
-    const stepMs = 15 * 60 * 1000;
+    const stepMs = 5 * 60 * 1000;
     let tPrev = refMs;
     let dPrev = ((getValueAtMs(series, tPrev) - targetDeg + 180) % 360 + 360) % 360 - 180;
 
-    for (let i = 1; i <= maxHours * 4; i++) {
+    for (let i = 1; i <= maxHours * 12; i++) {
         const tCurr = direction === 'backward' ? refMs - i * stepMs : refMs + i * stepMs;
         const dCurr = ((getValueAtMs(series, tCurr) - targetDeg + 180) % 360 + 360) % 360 - 180;
 
         if ((dPrev <= 0 && dCurr >= 0) || (dPrev >= 0 && dCurr <= 0)) {
             let a = Math.min(tPrev, tCurr);
             let b = Math.max(tPrev, tCurr);
-            for (let iter = 0; iter < 24; iter++) {
+            for (let iter = 0; iter < 28; iter++) {
                 const m = (a + b) / 2;
                 const dA = ((getValueAtMs(series, a) - targetDeg + 180) % 360 + 360) % 360 - 180;
                 const dM = ((getValueAtMs(series, m) - targetDeg + 180) % 360 + 360) % 360 - 180;
@@ -734,6 +753,7 @@ function crossMatchSunriseSunset(
     nasaSunrise: string,
     nasaSunset: string
 ): { sunrise: string; sunset: string } {
+    // FreeAstroAPI-യിൽ നിന്നുള്ള സൂര്യോദയ-സൂര്യാസ്തമയത്തിന് മുൻഗണന; ഇല്ലെങ്കിൽ NASA
     const resolvedSunrise = apiSunrise || nasaSunrise || "";
     const resolvedSunset = apiSunset || nasaSunset || "";
 
@@ -756,16 +776,18 @@ async function querySingleHorizonsTarget(
     startDateStr: string,
     stopDateStr: string,
     stepSize: string,
-    siteCoordParam: string,
+    centerParam: string,
+    quantities: string,
+    mode: 'geocentric_ecliptic' | 'topocentric_local',
     retries: number = 2
 ): Promise<{ points: EphemPoint[]; riseSetEvents: RiseSetEvent[] }> {
-    const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='coord@399'&${siteCoordParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${stepSize}'&QUANTITIES='1,4,20,31'`;
+    const url = `https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND='${commandId}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&${centerParam}&START_TIME='${startDateStr}%2000:00'&STOP_TIME='${stopDateStr}%2000:00'&STEP_SIZE='${stepSize}'&QUANTITIES='${quantities}'`;
 
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
             const resp = await axios.get(url, { timeout: 20000 });
-            const parsed = parseHorizonsFlexible(resp?.data?.result || "");
-            if (parsed.points.length >= 2) {
+            const parsed = parseHorizonsFlexible(resp?.data?.result || "", mode);
+            if (parsed.points.length >= 2 || parsed.riseSetEvents.length > 0) {
                 return parsed;
             }
         } catch (err: any) {
@@ -792,7 +814,9 @@ async function queryNasaHorizonsForCoord(
     sunRiseSetEvents: RiseSetEvent[];
     planetDatabase: Record<string, PlanetDatabaseEntry>;
 } | null> {
-    const siteCoordParam = `SITE_COORD='${lng},${lat},0.012'`;
+    const geoCenterParam = `CENTER='500@399'`;
+    const topoCenterParam = `CENTER='coord@399'&SITE_COORD='${lng},${lat},0.012'`;
+
     const coreTargets: Array<{ key: string; commandId: string; nameMal: string; stepSize: string }> = [
         { key: 'moon', commandId: '301', nameMal: 'ചന്ദ്രൻ', stepSize: '15m' },
         { key: 'sun', commandId: '10', nameMal: 'സൂര്യൻ', stepSize: '15m' }
@@ -805,22 +829,27 @@ async function queryNasaHorizonsForCoord(
         { key: 'saturn', commandId: '699', nameMal: 'ശനി', stepSize: '1h' }
     ];
 
-    const coreResults = await Promise.all(
-        coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, siteCoordParam, 2))
-    );
-
-    const extraResults = await Promise.all(
-        extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, siteCoordParam, 1))
-    );
+    // ജിയോസെൻട്രിക് അപ്പാരന്റ് എക്ലിപ്റ്റിക് രേഖാംശം (തിരുക്കണിത സ്ഫുടങ്ങൾക്ക്) + ടോപ്പോസെൻട്രിക് rise/set ഇവന്റുകൾ
+    const [coreGeoResults, moonTopoEvents, sunTopoEvents, extraGeoResults] = await Promise.all([
+        Promise.all(
+            coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 2))
+        ),
+        querySingleHorizonsTarget('301', startDateStr, stopDateStr, '10m', topoCenterParam, '4', 'topocentric_local', 2),
+        querySingleHorizonsTarget('10', startDateStr, stopDateStr, '15m', topoCenterParam, '4', 'topocentric_local', 1),
+        Promise.all(
+            extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 1))
+        )
+    ]);
 
     const planetDatabase: Record<string, PlanetDatabaseEntry> = {};
     for (let i = 0; i < coreTargets.length; i++) {
         const t = coreTargets[i];
+        const evs = t.key === 'moon' ? moonTopoEvents.riseSetEvents : sunTopoEvents.riseSetEvents;
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
-            series: coreResults[i].points,
-            riseSetEvents: coreResults[i].riseSetEvents
+            series: coreGeoResults[i].points,
+            riseSetEvents: evs
         };
     }
     for (let i = 0; i < extraTargets.length; i++) {
@@ -828,8 +857,8 @@ async function queryNasaHorizonsForCoord(
         planetDatabase[t.key] = {
             commandId: t.commandId,
             nameMal: t.nameMal,
-            series: extraResults[i].points,
-            riseSetEvents: extraResults[i].riseSetEvents
+            series: extraGeoResults[i].points,
+            riseSetEvents: extraGeoResults[i].riseSetEvents
         };
     }
 
@@ -910,7 +939,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const formatter = new Intl.DateTimeFormat('en-IN', options);
         const parts = formatter.formatToParts(new Date());
 
-        let year = 2026, month = 12, day = 3;
+        let year = 2026, month = 12, day = 4;
         for (const p of parts) {
             if (p.type === 'year') year = parseInt(p.value);
             if (p.type === 'month') month = parseInt(p.value);
@@ -994,6 +1023,26 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const sunsetRaw = verifiedSunTimes.sunset;
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
+
+        // NASA JPL Horizons-ൽ നിന്ന് ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും (ന്യൂമറിക്കൽ ഫോർമാറ്റിൽ ബൈറ്റ്സ് കുറച്ച്)
+        let moonriseText = "";
+        let moonsetText = "";
+        if (nasaData && nasaData.moonRiseSetEvents.length > 0) {
+            const windowMoonEvents = nasaData.moonRiseSetEvents.filter(
+                (ev) => ev.utcMs >= dayStartUtcMs - 6 * 3600 * 1000 && ev.utcMs <= dayEndUtcMs + 6 * 3600 * 1000
+            );
+            const todayMoonEvents = windowMoonEvents.filter(
+                (ev) => ev.utcMs >= dayStartUtcMs && ev.utcMs <= dayEndUtcMs
+            );
+            const mRiseEv = todayMoonEvents.find((e) => e.type === 'r') || windowMoonEvents.find((e) => e.type === 'r');
+            const mSetEv = todayMoonEvents.find((e) => e.type === 's') || windowMoonEvents.find((e) => e.type === 's');
+            if (mRiseEv) {
+                moonriseText = `ചന്ദ്രോദയം ${formatNumericalLunarEventIst(mRiseEv.utcMs)}.`;
+            }
+            if (mSetEv) {
+                moonsetText = `ചന്ദ്രാസ്തമയം ${formatNumericalLunarEventIst(mSetEv.utcMs)}.`;
+            }
+        }
 
         let rahuStartRaw = freeAstro.rahuStart || "", rahuEndRaw = freeAstro.rahuEnd || "";
         let gulikaStartRaw = "", gulikaEndRaw = "";
@@ -1195,15 +1244,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                     actualSunriseUtcMs = Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - istOffsetMs;
                 }
             }
-            const actualSunsetUtcMs = (sunsetRaw && sunsetRaw.includes(':'))
-                ? (() => {
-                    const parsedSs = parseLooseTimeParts(sunsetRaw);
-                    if (parsedSs && !isNaN(parsedSs.h) && !isNaN(parsedSs.m)) {
-                        return Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - istOffsetMs;
-                    }
-                    return actualSunriseUtcMs + 12 * 3600 * 1000;
-                })()
-                : actualSunriseUtcMs + 12 * 3600 * 1000;
 
             const hasSun = nasaData.sunSeries.length > 0;
             const sunLonSunrise = hasSun ? getValueAtMs(nasaData.sunSeries, actualSunriseUtcMs) : 0;
@@ -1622,7 +1662,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
         const sections = [
             `${malMonthText} ഇന്നത്തെ, സമ്പൂർണ്ണ പഞ്ചാംഗം. ${rithuText} ${ayanamText} ${njattuvelaText} ${sankrantiText}`,
-            `${varaadhipanText} ${nakshatraLordText} ${rashiLordText} ${sunriseText} ${sunsetText} ${dinamanamText} ${illuminationText}`,
+            `${varaadhipanText} ${nakshatraLordText} ${rashiLordText} ${sunriseText} ${sunsetText} ${moonriseText} ${moonsetText} ${dinamanamText} ${illuminationText}`,
             `${specialEventText} ${pakshamText} ${tithiDetailText} ${nakshatraDetailText} ${yogaDetailText} ${karanaDetailText}`,
             `${moonRashiText} ${chandrabalamText} ${tarabalamText}`,
             `ഇന്നത്തെ, ശുഭമുഹൂർത്തങ്ങളും, വിശേഷയോഗങ്ങളും. ${brahmaText} ${amritakalamText} ${abhijitText} ${anandadiText} ${pushkaraText} ${extraYogasText}`,
