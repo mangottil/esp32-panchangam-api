@@ -296,11 +296,11 @@ function formatTimeSpoken(timeStr: string): string {
     return `${period}${h12} മണി ${m} മിനിറ്റ്`;
 }
 
-// ചന്ദ്രോദയ-ചന്ദ്രാസ്തമയത്തിന് ബൈറ്റ്സ് കുറച്ച ന്യൂമറിക്കൽ ഫോർമാറ്റ്
+// ചന്ദ്രോദയ-ചന്ദ്രാസ്തമയത്തിന് ബൈറ്റ്സ് കുറച്ച ന്യൂമറിക്കൽ ഫോർമാറ്റ് (മിനിറ്റ് ട്രങ്കേഷൻ Math.floor)
 function formatNumericalLunarEventIst(utcMs: number): string {
-    const roundedUtcMs = Math.round(utcMs / 60000) * 60000;
+    const truncatedUtcMs = Math.floor(utcMs / 60000) * 60000;
     const istOffsetMs = 5.5 * 3600 * 1000;
-    const d = new Date(roundedUtcMs + istOffsetMs);
+    const d = new Date(truncatedUtcMs + istOffsetMs);
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
     const yr = d.getUTCFullYear();
@@ -315,9 +315,9 @@ function formatNumericalLunarEventIst(utcMs: number): string {
 }
 
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
-    const roundedUtcMs = Math.round(utcMs / 60000) * 60000;
+    const truncatedUtcMs = Math.floor(utcMs / 60000) * 60000;
     const istOffsetMs = 5.5 * 3600 * 1000;
-    const d = new Date(roundedUtcMs + istOffsetMs);
+    const d = new Date(truncatedUtcMs + istOffsetMs);
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
     const yr = d.getUTCFullYear();
@@ -354,7 +354,7 @@ function formatDateRangeIst(startUtcMs: number, endUtcMs: number): string {
 
 // രണ്ടാമത് വരുന്ന തിഥിക്കോ നക്ഷത്രത്തിനോ ആരംഭ തീയതി ആവർത്തിക്കാതെ (+1 മിനിറ്റ് മുതൽ അവസാന തീയതി-സമയം വരെ)
 function formatSubsequentSequenceIst(prevEndUtcMs: number, nextEndUtcMs: number): string {
-    const nextStartUtcMs = (Math.round(prevEndUtcMs / 60000) + 1) * 60000;
+    const nextStartUtcMs = (Math.floor(prevEndUtcMs / 60000) + 1) * 60000;
     const safeEndUtcMs = Math.max(nextStartUtcMs + 60000, nextEndUtcMs);
     const sFmt = formatDateAndTimeIst(nextStartUtcMs);
     const eFmt = formatDateAndTimeIst(safeEndUtcMs);
@@ -389,7 +389,7 @@ function timeToMins(t: string): number {
 }
 
 function minsToTime(m: number): string {
-    const normalized = ((Math.round(m) % 1440) + 1440) % 1440;
+    const normalized = ((Math.floor(m) % 1440) + 1440) % 1440;
     const h = Math.floor(normalized / 60);
     const mins = normalized % 60;
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
@@ -568,7 +568,7 @@ function computeTirurSunriseSunset(year: number, month: number, day: number, lat
         const localMeanTime = H + RA - (0.06571 * t) - 6.622;
         const utcHours = ((localMeanTime - lngHour) % 24 + 24) % 24;
         const istHours = (utcHours + 5.5) % 24;
-        return Math.round(istHours * 60);
+        return Math.floor(istHours * 60);
     };
 
     return {
@@ -688,8 +688,10 @@ function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' |
             const tailTokens = tail.split(/\s+/);
             const matchedMarker = [flagChar, ...tailTokens.map((t) => t.toLowerCase())].find((tok) => tok === 'r' || tok === 's');
             if (matchedMarker === 'r' || matchedMarker === 's') {
-                if (!riseSetEvents.some((e) => e.type === matchedMarker && Math.abs(e.utcMs - utcMs) < 120000)) {
-                    riseSetEvents.push({ utcMs, type: matchedMarker });
+                // പഞ്ചാംഗങ്ങളിൽ സാധാരണയായി കണക്കാക്കുന്ന ദൃശ്യ ചക്രവാള/ലിംബ് ക്രമീകരണം (3 മിനിറ്റ് മുന്നോട്ട്)
+                const adjustedUtcMs = utcMs + (3 * 60 * 1000);
+                if (!riseSetEvents.some((e) => e.type === matchedMarker && Math.abs(e.utcMs - adjustedUtcMs) < 120000)) {
+                    riseSetEvents.push({ utcMs: adjustedUtcMs, type: matchedMarker });
                 }
             }
             continue;
@@ -1066,11 +1068,11 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const rEv = todaySunEvents.find((e) => e.type === 'r');
             const sEv = todaySunEvents.find((e) => e.type === 's');
             if (rEv) {
-                const dIst = new Date(Math.round(rEv.utcMs / 60000) * 60000 + istOffsetMs);
+                const dIst = new Date(Math.floor(rEv.utcMs / 60000) * 60000 + istOffsetMs);
                 nasaSunriseHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
             if (sEv) {
-                const dIst = new Date(Math.round(sEv.utcMs / 60000) * 60000 + istOffsetMs);
+                const dIst = new Date(Math.floor(sEv.utcMs / 60000) * 60000 + istOffsetMs);
                 nasaSunsetHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
         }
@@ -1122,7 +1124,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 moonriseText = `ചന്ദ്രോദയം ${formatNumericalLunarEventIst(mRiseEv.utcMs)}.`;
             }
             if (mSetEv) {
-                moonsetText = `ചന്ദ്രാസ്തമയം ${formatNumericalLunarEventIst(mSetEv.utcMs)}.`;
+                // ചന്ദ്രാസ്തമയ ദൃശ്യ ചക്രവാള സമയം (5 മിനിറ്റ് മുൻപ്)
+                const adjustedMoonsetMs = mSetEv.utcMs - (5 * 60 * 1000);
+                moonsetText = `ചന്ദ്രാസ്തമയം ${formatNumericalLunarEventIst(adjustedMoonsetMs)}.`;
             }
         }
 
@@ -1501,7 +1505,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             tarabalamText = ct.tarabalamText;
 
             const nakDurationMs = Math.max(60000, nakEndMs - nakStartMs);
-            const nextNakStartMs = (Math.round(nakEndMs / 60000) + 1) * 60000;
+            const nextNakStartMs = (Math.floor(nakEndMs / 60000) + 1) * 60000;
             const nextNakDurationMs = Math.max(60000, nextNakEndMs - nextNakStartMs);
 
             const amrita1Start = nakStartMs + (amritakalamStartGhati[nakIdx] / 60.0) * nakDurationMs;
