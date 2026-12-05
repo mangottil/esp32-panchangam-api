@@ -314,7 +314,7 @@ function formatNumericalLunarEventIst(utcMs: number): string {
     return `${day}/${m}/${yr} ${hh}:${mm} ${mer}`;
 }
 
-// ജ്യോതിഷദീപ്തി / ദൃക്പഞ്ചാംഗ സമയങ്ങളോട് 0-1 മിനിറ്റ് കൃത്യതയിൽ ഒത്തുപോകാൻ മിനിറ്റ് ട്രങ്കേഷൻ (Math.floor)
+// മിനിറ്റ് ട്രങ്കേഷൻ (Math.floor) — ജ്യോതിഷദീപ്തി / ദൃക്പഞ്ചാംഗ സമയങ്ങളോട് ഒത്തുപോകാൻ
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
     const truncatedUtcMs = Math.floor(utcMs / 60000) * 60000;
     const istOffsetMs = 5.5 * 3600 * 1000;
@@ -390,7 +390,7 @@ function timeToMins(t: string): number {
 }
 
 function minsToTime(m: number): string {
-    const normalized = ((Math.round(m) % 1440) + 1440) % 1440;
+    const normalized = ((Math.floor(m) % 1440) + 1440) % 1440;
     const h = Math.floor(normalized / 60);
     const mins = normalized % 60;
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
@@ -685,15 +685,18 @@ function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' |
 
         // Rise ('r') / Set ('s') ഇവന്റ് മാർക്കർ (QUANTITIES='4' + R_T_S_ONLY='TVH')
         if (mode === 'topocentric_local') {
+            const tokens = tail.split(/\s+/);
+            const lastTok = (tokens[tokens.length - 1] || "").toLowerCase();
+            const secondLastTok = (tokens[tokens.length - 2] || "").toLowerCase();
             const flagChar = (dtMatch[8] || "").toLowerCase();
-            if (flagChar === 'r' || flagChar === 's') {
-                riseSetEvents.push({ utcMs, type: flagChar });
-            } else {
-                const tokenParts = tail.split(/\s+/);
-                const firstTok = (tokenParts[0] || "").toLowerCase();
-                if (firstTok === 'r' || firstTok === 's') {
-                    riseSetEvents.push({ utcMs, type: firstTok });
-                }
+
+            let evType: 'r' | 's' | null = null;
+            if (lastTok === 'r' || lastTok === 's') evType = lastTok;
+            else if (secondLastTok === 'r' || secondLastTok === 's') evType = secondLastTok;
+            else if (flagChar === 'r' || flagChar === 's') evType = flagChar;
+
+            if (evType && !riseSetEvents.some((e) => e.type === evType && Math.abs(e.utcMs - utcMs) < 120000)) {
+                riseSetEvents.push({ utcMs, type: evType });
             }
             continue;
         }
@@ -745,22 +748,6 @@ function getValueAtMs(series: EphemPoint[], targetMs: number): number {
     if (delta < -180) delta += 360;
     if (delta > 180) delta -= 360;
     return ((p0.sidLon + fraction * delta) % 360 + 360) % 360;
-}
-
-function getDeclinationAtMs(series: EphemPoint[], targetMs: number): number {
-    if (series.length === 0) return 0;
-    let lo = 0;
-    let hi = series.length - 1;
-    while (hi - lo > 1) {
-        const mid = Math.floor((lo + hi) / 2);
-        if (series[mid].utcMs <= targetMs) lo = mid;
-        else hi = mid;
-    }
-    const p0 = series[lo];
-    const p1 = series[hi];
-    if (p0.declinationDeg === undefined || p1.declinationDeg === undefined) return 0;
-    const fraction = (targetMs - p0.utcMs) / Math.max(1, (p1.utcMs - p0.utcMs));
-    return p0.declinationDeg + fraction * (p1.declinationDeg - p0.declinationDeg);
 }
 
 function wrapSignedAngleDeg(deg: number): number {
@@ -1117,14 +1104,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let moonriseText = "";
         let moonsetText = "";
         if (nasaData && nasaData.moonRiseSetEvents.length > 0) {
-            const todayMoonEvents = nasaData.moonRiseSetEvents.filter(
+            const sortedMoonEvents = [...nasaData.moonRiseSetEvents].sort((a, b) => a.utcMs - b.utcMs);
+            const panchangWindowEndMs = dayEndUtcMs + 6 * 3600 * 1000;
+            const todayMoonEvents = sortedMoonEvents.filter(
                 (ev) => ev.utcMs >= dayStartUtcMs && ev.utcMs <= dayEndUtcMs
             );
-            const nextDayMoonEvents = nasaData.moonRiseSetEvents.filter(
-                (ev) => ev.utcMs > dayEndUtcMs && ev.utcMs <= dayEndUtcMs + 12 * 3600 * 1000
+            const extendedMoonEvents = sortedMoonEvents.filter(
+                (ev) => ev.utcMs >= dayStartUtcMs && ev.utcMs <= panchangWindowEndMs
             );
-            const mRiseEv = todayMoonEvents.find((e) => e.type === 'r') || nextDayMoonEvents.find((e) => e.type === 'r');
-            const mSetEv = todayMoonEvents.find((e) => e.type === 's') || nextDayMoonEvents.find((e) => e.type === 's');
+
+            const mRiseEv = todayMoonEvents.find((e) => e.type === 'r') || extendedMoonEvents.find((e) => e.type === 'r');
+            const mSetEv = todayMoonEvents.find((e) => e.type === 's') || extendedMoonEvents.find((e) => e.type === 's');
+
             if (mRiseEv) {
                 moonriseText = `ചന്ദ്രോദയം ${formatNumericalLunarEventIst(mRiseEv.utcMs)}.`;
             }
@@ -1140,7 +1131,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let durmuhurthamStartRaw = "", durmuhurthamEndRaw = "";
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
-        // ശുദ്ധമായ സൂര്യോദയ-സൂര്യാസ്തമയ അഷ്ടാംശ/മുഹൂർത്ത ഗണിതം (ദൃക്പഞ്ചാംഗം / ജ്യോതിഷദീപ്തി സമയത്തോട് 0 മിനിറ്റ് വ്യത്യാസത്തിൽ)
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
             const dayLength = ssMins - srMins;
             const partLength = dayLength / 8;
@@ -1522,7 +1512,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const nextNakStartMs = (Math.floor(nakEndMs / 60000) + 1) * 60000;
             const nextNakDurationMs = Math.max(60000, nextNakEndMs - nextNakStartMs);
 
-            // ഉദയത്തിനു ശേഷമുള്ള പകൽ മുഴുവൻ നീണ്ടുനിൽക്കുന്ന അടുത്ത നക്ഷത്രത്തിന്റെ അമൃതകാലം (കേരളീയ രീതി)
             const amrita1Start = nakStartMs + (amritakalamStartGhati[nakIdx] / 60.0) * nakDurationMs;
             const amrita1End = Math.max(amrita1Start + 60000, amrita1Start + (4.0 / 60.0) * nakDurationMs);
             const amrita2Start = nextNakStartMs + (amritakalamStartGhati[nextNakIdx] / 60.0) * nextNakDurationMs;
@@ -1549,7 +1538,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 varjyamText = `വർജ്ജ്യം ${formatDateRangeIst(chosenVarjyam.start, chosenVarjyam.end)}. പുതിയ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
             }
 
-            // കേരളീയ പഞ്ചാംഗ രീതിയിൽ വാരം + സൂര്യോദയ നക്ഷത്രം വെച്ച് ആനന്ദാദി യോഗം (ഉദാ: ശനി + ചിത്തിര = സൗമ്യയോഗം)
+            // കേരളീയ പഞ്ചാംഗ രീതിയിൽ വാരം + സൂര്യോദയ നക്ഷത്രം വെച്ച് ആനന്ദാദി യോഗം
             const anandadiName = anandadiYogaTable[dayIndex]?.[nakIdx] || "";
             if (anandadiName) {
                 const anandadiBrief = anandadiBriefMap[anandadiName] || "";
