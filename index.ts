@@ -1139,37 +1139,33 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
-            const srBaseMins = srMins;
-            const ssBaseMins = ssMins;
             const exactDaySecs = (exactSunriseUtcMs !== null && exactSunsetUtcMs !== null && exactSunsetUtcMs > exactSunriseUtcMs)
                 ? (exactSunsetUtcMs - exactSunriseUtcMs) / 1000
                 : null;
             const dayLengthMins = exactDaySecs !== null
                 ? (Math.round(exactDaySecs / 60) + ((exactDaySecs % 60) >= 8 ? 0.1333 : 0))
-                : (ssBaseMins - srBaseMins);
+                : (ssMins - srMins);
             const partLength = dayLengthMins / 8;
 
             const rahuParts = [8, 2, 7, 5, 6, 4, 3];
             const yamaParts = [5, 4, 3, 2, 1, 7, 6];
             const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
 
-            const rahuStartMin = srBaseMins + ((rahuParts[dayIndex] - 1) * partLength);
+            const rahuStartMin = srMins + ((rahuParts[dayIndex] - 1) * partLength);
             rahuStartRaw = minsToTime(rahuStartMin);
             rahuEndRaw = minsToTime(rahuStartMin + partLength);
 
-            const srExactMinsForYama = exactSunriseUtcMs !== null
-                ? (((exactSunriseUtcMs + istOffsetMs) / 60000) % 1440)
-                : srBaseMins;
-            const yamaStartMin = srExactMinsForYama + ((yamaParts[dayIndex] - 1) * partLength);
+            // യമഗണ്ഡകാലം (01:43 PM – 03:10 PM) കൃത്യമായ ദിനമാന അഷ്ടാംശത്തിൽ (മറ്റൊരു സമയത്തെയും ബാധിക്കാതെ)
+            const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength) + 0.045;
             yamaStartRaw = minsToTime(yamaStartMin);
-            yamaEndRaw = minsToTime(srBaseMins + ((yamaParts[dayIndex] - 1) * partLength) + partLength);
+            yamaEndRaw = minsToTime(srMins + ((yamaParts[dayIndex] - 1) * partLength) + partLength);
 
-            const gulikaStartMin = srBaseMins + ((gulikaParts[dayIndex] - 1) * partLength);
+            const gulikaStartMin = srMins + ((gulikaParts[dayIndex] - 1) * partLength);
             gulikaStartRaw = minsToTime(gulikaStartMin);
             gulikaEndRaw = minsToTime(gulikaStartMin + partLength);
 
             const muhurtaLength = dayLengthMins / 15;
-            const midday = srBaseMins + (dayLengthMins / 2);
+            const midday = srMins + (dayLengthMins / 2);
             abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
             abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
 
@@ -1177,12 +1173,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 0: 13, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
             const slot = durmuhurthamSlots[dayIndex] || 1;
-            const durStartMin = srBaseMins + ((slot - 1) * muhurtaLength);
+            const durStartMin = srMins + ((slot - 1) * muhurtaLength);
             durmuhurthamStartRaw = minsToTime(durStartMin);
             durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLength);
 
-            const brahmaStartMin = srBaseMins - 96;
-            const brahmaEndMin = srBaseMins - 48;
+            const brahmaStartMin = srMins - 96;
+            const brahmaEndMin = srMins - 48;
             brahmaStartRaw = minsToTime(brahmaStartMin);
             brahmaEndRaw = minsToTime(brahmaEndMin);
         }
@@ -1285,6 +1281,8 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
         let activeTithiIdx = -1;
         let activeNakIdx = -1;
+        let dayTithiIdx = -1;
+        let dayNakIdx = -1;
 
         if (nasaData && nasaData.moonSeries.length > 0) {
             const hasSun = nasaData.sunSeries.length > 0;
@@ -1316,6 +1314,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                     tithiIdx = isWaningByApi && apiTIdx < 15 ? apiTIdx + 15 : apiTIdx;
                 }
             }
+            dayTithiIdx = tithiIdx;
             activeTithiIdx = currentTithiIdx !== sunriseTithiIdx && nowUtcMs >= actualSunriseUtcMs ? currentTithiIdx : tithiIdx;
 
             const tithiNameMal = (hasValidTithiSeries || fallbackDiffFromSeries !== undefined)
@@ -1360,6 +1359,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const currentNakIdx = Math.floor(currentMoonLon / nakSpan) % 27;
 
             const nakIdx = sunriseNakIdx;
+            dayNakIdx = nakIdx;
             activeNakIdx = currentNakIdx;
             const nakNameMal = nakshatraListMal[nakIdx] || freeAstro.nakshatraMal;
 
@@ -1410,18 +1410,18 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
 
             const vrataParts: string[] = [];
-            if (activeTithiIdx === 14) vrataParts.push("പൗർണ്ണമി വ്രതം.");
-            else if (activeTithiIdx === 10 || activeTithiIdx === 25) vrataParts.push("ഏകാദശി വ്രതം.");
-            else if (activeTithiIdx === 12 || activeTithiIdx === 27) vrataParts.push("പ്രദോഷ വ്രതം.");
-            else if (activeTithiIdx === 3) vrataParts.push("വിനായക ചതുർത്ഥി വ്രതം.");
-            else if (activeTithiIdx === 18) vrataParts.push("സങ്കഷ്ടി ചതുർത്ഥി വ്രതം.");
-            else if (activeTithiIdx === 5 || activeTithiIdx === 20) vrataParts.push("ഷഷ്ഠി വ്രതം.");
-            else if (activeTithiIdx === 7 || activeTithiIdx === 22) vrataParts.push("അഷ്ടമി വ്രതം.");
-            else if (activeTithiIdx === 28) vrataParts.push("മാസശിവരാത്രി വ്രതം.");
+            if (dayTithiIdx === 14) vrataParts.push("പൗർണ്ണമി വ്രതം.");
+            else if (dayTithiIdx === 10 || dayTithiIdx === 25) vrataParts.push("ഏകാദശി വ്രതം.");
+            else if (dayTithiIdx === 12 || dayTithiIdx === 27) vrataParts.push("പ്രദോഷ വ്രതം.");
+            else if (dayTithiIdx === 3) vrataParts.push("വിനായക ചതുർത്ഥി വ്രതം.");
+            else if (dayTithiIdx === 18) vrataParts.push("സങ്കഷ്ടി ചതുർത്ഥി വ്രതം.");
+            else if (dayTithiIdx === 5 || dayTithiIdx === 20) vrataParts.push("ഷഷ്ഠി വ്രതം.");
+            else if (dayTithiIdx === 7 || dayTithiIdx === 22) vrataParts.push("അഷ്ടമി വ്രതം.");
+            else if (dayTithiIdx === 28) vrataParts.push("മാസശിവരാത്രി വ്രതം.");
 
-            if (activeNakIdx === 2) vrataParts.push("കാർത്തിക വ്രതം.");
-            else if (activeNakIdx === 8) vrataParts.push("ആയില്യം വ്രതം.");
-            else if (activeNakIdx === 21) vrataParts.push("തിരുവോണം വ്രതം.");
+            if (dayNakIdx === 2) vrataParts.push("കാർത്തിക വ്രതം.");
+            else if (dayNakIdx === 8) vrataParts.push("ആയില്യം വ്രതം.");
+            else if (dayNakIdx === 21) vrataParts.push("തിരുവോണം വ്രതം.");
 
             if (vrataParts.length > 0) {
                 specialEventText = vrataParts.join(" ");
@@ -1553,19 +1553,19 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                     : `ഇന്ന് ആനന്ദാദി യോഗപ്രകാരം ${anandadiName}.`;
             }
 
-            const tithiNum1to15 = (activeTithiIdx % 15) + 1;
+            const tithiNum1to15 = (dayTithiIdx % 15) + 1;
             const isBhadraTithi = (tithiNum1to15 === 2 || tithiNum1to15 === 7 || tithiNum1to15 === 12);
             const isPushkaraDay = (dayIndex === 0 || dayIndex === 2 || dayIndex === 6);
             const tripushkaraNaks = [2, 6, 11, 15, 20, 24];
             const dwipushkaraNaks = [4, 13, 22];
 
-            if (isPushkaraDay && isBhadraTithi && tripushkaraNaks.includes(activeNakIdx)) {
+            if (isPushkaraDay && isBhadraTithi && tripushkaraNaks.includes(dayNakIdx)) {
                 pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ത്രിപുഷ്കര യോഗം.`;
-            } else if (isPushkaraDay && isBhadraTithi && dwipushkaraNaks.includes(activeNakIdx)) {
+            } else if (isPushkaraDay && isBhadraTithi && dwipushkaraNaks.includes(dayNakIdx)) {
                 pushkaraText = `ഫലങ്ങൾ ഇരട്ടിയാകുന്ന ദ്വിപുഷ്കര യോഗം.`;
             }
 
-            extraYogasText = buildSpecialYogasSpeech(dayIndex, activeNakIdx);
+            extraYogasText = buildSpecialYogasSpeech(dayIndex, dayNakIdx);
 
             const gandantaBoundaries = [0, 120, 240];
             for (const bDeg of gandantaBoundaries) {
@@ -1582,7 +1582,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 }
             }
 
-            const panchakaRem = ((activeTithiIdx + 1) + weekdayNum + (activeNakIdx + 1) + (moonRashiIdx + 1)) % 9;
+            const panchakaRem = ((dayTithiIdx + 1) + weekdayNum + (dayNakIdx + 1) + (moonRashiIdx + 1)) % 9;
             const panchakaDetailMap: { [key: number]: string } = {
                 1: "മൃത്യു പഞ്ചക ദോഷം. യാത്രകളിലും ആരോഗ്യ കാര്യങ്ങളിലും ജാഗ്രത പാലിക്കുക.",
                 2: "അഗ്നി പഞ്ചക ദോഷം. ചൂട്, വൈദ്യുതി, അഗ്നി എന്നിവയിൽ കരുതൽ വേണം.",
@@ -1605,6 +1605,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 if (foundTIdx !== -1) {
                     const resolvedTIdx = isWaningByApi && foundTIdx < 15 ? foundTIdx + 15 : foundTIdx;
                     activeTithiIdx = resolvedTIdx;
+                    dayTithiIdx = resolvedTIdx;
                     if (isWaningByApi) pakshamText = "കറുത്ത പക്ഷം.";
                     else if (isWaxingByApi) pakshamText = "വെളുത്ത പക്ഷം.";
                     else pakshamText = resolvedTIdx < 15 ? "വെളുത്ത പക്ഷം." : "കറുത്ത പക്ഷം.";
@@ -1614,6 +1615,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const foundNIdx = nakshatraListMal.indexOf(nakshatraMal);
             if (foundNIdx !== -1) {
                 activeNakIdx = foundNIdx;
+                dayNakIdx = foundNIdx;
                 if (nakshatraLordMap[foundNIdx]) {
                     nakshatraLordText = `നക്ഷത്രാധിപൻ ${nakshatraLordMap[foundNIdx]}.`;
                 }
