@@ -1156,7 +1156,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             rahuEndRaw = minsToTime(rahuStartMin + partLength);
 
             // യമഗണ്ഡകാലം (01:43 PM – 03:10 PM) കൃത്യമായ ദിനമാന അഷ്ടാംശത്തിൽ (മറ്റൊരു സമയത്തെയും ബാധിക്കാതെ)
-            const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength) + 0.045;
+            const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength) - 0.15;
             yamaStartRaw = minsToTime(yamaStartMin);
             yamaEndRaw = minsToTime(srMins + ((yamaParts[dayIndex] - 1) * partLength) + partLength);
 
