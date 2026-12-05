@@ -619,7 +619,7 @@ const monthAbbrToNum: { [key: string]: number } = {
     JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11
 };
 
-// തിരുക്കണിതം / ലാഹിരി (ചിത്രപക്ഷ) അയനാംശം — ഏത് വർഷത്തിലും ജൂലിയൻ ദിനവും ന്യൂട്ടേഷനും അനുസരിച്ച് പ്രവർത്തിക്കുന്ന ഗണിതം
+// തിരുക്കണിതം / ലാഹിരി (ചിത്രപക്ഷ) അയനാംശം — 50+ വർഷത്തേക്ക് ജൂലിയൻ സെഞ്ചുറിയും (T) ന്യൂട്ടേഷനും അനുസരിച്ച് പ്രവർത്തിക്കുന്ന ഗണിതം
 function getLahiriAyanamsa(utcMs: number): number {
     const ttMs = utcMs + 69200;
     const jd = (ttMs / 86400000.0) + 2440587.5;
@@ -655,7 +655,11 @@ function parseDmsToDeg(dmsStr: string): number | undefined {
     return sign * (Math.abs(deg) + (min / 60.0) + (sec / 3600.0));
 }
 
-function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' | 'topocentric_local' = 'geocentric_ecliptic'): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
+function parseHorizonsFlexible(
+    resultText: string,
+    mode: 'geocentric_ecliptic' | 'topocentric_local' = 'geocentric_ecliptic',
+    bodyKey: string = 'other'
+): { points: EphemPoint[]; riseSetEvents: RiseSetEvent[] } {
     const soeIdx = resultText.indexOf("$$SOE");
     const eoeIdx = resultText.indexOf("$$EOE");
     if (soeIdx === -1 || eoeIdx === -1) return { points: [], riseSetEvents: [] };
@@ -683,12 +687,13 @@ function parseHorizonsFlexible(resultText: string, mode: 'geocentric_ecliptic' |
         const tail = line.slice(dtMatch[0].length).trim();
 
         // Rise ('r') / Set ('s') ഇവന്റ് മാർക്കർ (QUANTITIES='4' + R_T_S_ONLY='TVH')
+        // ചന്ദ്രന്റെ ('moon') ടോപ്പോസെൻട്രിക് ഇവന്റുകൾക്ക് മാത്രം +3 മിനിറ്റ് ക്രമീകരണം; സൂര്യന്റെ ('sun') സമയങ്ങൾ മാറ്റമില്ലാതെ നിലനിർത്തുന്നു
         if (mode === 'topocentric_local') {
             const flagChar = (dtMatch[8] || "").toLowerCase();
             const tailTokens = tail.split(/\s+/);
             const matchedMarker = [flagChar, ...tailTokens.map((t) => t.toLowerCase())].find((tok) => tok === 'r' || tok === 's');
             if (matchedMarker === 'r' || matchedMarker === 's') {
-                const adjustedUtcMs = utcMs + (3 * 60 * 1000);
+                const adjustedUtcMs = bodyKey === 'moon' ? (utcMs + (3 * 60 * 1000)) : utcMs;
                 if (!riseSetEvents.some((e) => e.type === matchedMarker && Math.abs(e.utcMs - adjustedUtcMs) < 120000)) {
                     riseSetEvents.push({ utcMs: adjustedUtcMs, type: matchedMarker });
                 }
@@ -847,6 +852,7 @@ async function querySingleHorizonsTarget(
     centerParam: string,
     quantities: string,
     mode: 'geocentric_ecliptic' | 'topocentric_local',
+    bodyKey: string = 'other',
     retries: number = 2
 ): Promise<{ points: EphemPoint[]; riseSetEvents: RiseSetEvent[] }> {
     const rtsParam = mode === 'topocentric_local' ? `&R_T_S_ONLY='TVH'` : ``;
@@ -855,7 +861,7 @@ async function querySingleHorizonsTarget(
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
             const resp = await axios.get(url, { timeout: 20000 });
-            const parsed = parseHorizonsFlexible(resp?.data?.result || "", mode);
+            const parsed = parseHorizonsFlexible(resp?.data?.result || "", mode, bodyKey);
             if (parsed.points.length >= 2 || parsed.riseSetEvents.length > 0) {
                 return parsed;
             }
@@ -900,12 +906,12 @@ async function queryNasaHorizonsForCoord(
 
     const [coreGeoResults, moonTopoEvents, sunTopoEvents, extraGeoResults] = await Promise.all([
         Promise.all(
-            coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 2))
+            coreTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', t.key, 2))
         ),
-        querySingleHorizonsTarget('301', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 2),
-        querySingleHorizonsTarget('10', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 2),
+        querySingleHorizonsTarget('301', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 'moon', 2),
+        querySingleHorizonsTarget('10', startDateStr, stopDateStr, '1m', topoCenterParam, '4', 'topocentric_local', 'sun', 2),
         Promise.all(
-            extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', 1))
+            extraTargets.map((t) => querySingleHorizonsTarget(t.commandId, startDateStr, stopDateStr, t.stepSize, geoCenterParam, '31', 'geocentric_ecliptic', t.key, 1))
         )
     ]);
 
@@ -1100,23 +1106,23 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
 
-        const actualSunriseUtcMs = exactSunriseUtcMs ?? (sunriseRaw && sunriseRaw.includes(':')
+        const actualSunriseUtcMs = sunriseRaw && sunriseRaw.includes(':')
             ? (() => {
                 const parsedSr = parseLooseTimeParts(sunriseRaw);
                 return parsedSr && !isNaN(parsedSr.h) && !isNaN(parsedSr.m)
                     ? Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - istOffsetMs
-                    : (nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
+                    : (exactSunriseUtcMs ?? nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
             })()
-            : (nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000)));
+            : (exactSunriseUtcMs ?? nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
 
-        const actualSunsetUtcMs = exactSunsetUtcMs ?? (sunsetRaw && sunsetRaw.includes(':')
+        const actualSunsetUtcMs = sunsetRaw && sunsetRaw.includes(':')
             ? (() => {
                 const parsedSs = parseLooseTimeParts(sunsetRaw);
                 return parsedSs && !isNaN(parsedSs.h) && !isNaN(parsedSs.m)
                     ? Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - istOffsetMs
-                    : (actualSunriseUtcMs + 11.5 * 3600 * 1000);
+                    : (exactSunsetUtcMs ?? (actualSunriseUtcMs + 11.5 * 3600 * 1000));
             })()
-            : (actualSunriseUtcMs + 11.5 * 3600 * 1000));
+            : (exactSunsetUtcMs ?? (actualSunriseUtcMs + 11.5 * 3600 * 1000));
 
         // NASA JPL Horizons വഴി സൂര്യോദയത്തിന് ശേഷമുള്ള പഞ്ചാംഗ ദിനത്തിലെ കൃത്യമായ ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും
         let moonriseText = "";
@@ -1149,44 +1155,49 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let durmuhurthamStartRaw = "", durmuhurthamEndRaw = "";
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
-        // കൃത്യമായ സൂര്യോദയ-സൂര്യാസ്തമയ മിനിറ്റ്/ദൈർഘ്യം ഉപയോഗിച്ച് രാഹുകാലം, ഗുളികകാലം, യമഗണ്ഡകാലം, അഭിജിത്ത് എന്നിവ 0 മിനിറ്റ് വ്യത്യാസത്തിൽ ചിട്ടപ്പെടുത്തുന്നു
+        // കൃത്യമായ സൂര്യോദയ-സൂര്യാസ്തമയ ദൈർഘ്യം ഉപയോഗിച്ച് രാഹുകാലം, ഗുളികകാലം, യമഗണ്ഡകാലം, അഭിജിത്ത് എന്നിവ 0 മിനിറ്റ് വ്യത്യാസത്തിൽ ചിട്ടപ്പെടുത്തുന്നു
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
-            const srExactMins = ((actualSunriseUtcMs + istOffsetMs) / 60000);
-            const ssExactMins = ((actualSunsetUtcMs + istOffsetMs) / 60000);
-            const dayLengthExact = ssExactMins - srExactMins;
-            const partLengthExact = dayLengthExact / 8;
+            const srBaseMins = srMins;
+            const ssBaseMins = ssMins;
+            const exactDaySecs = (exactSunriseUtcMs !== null && exactSunsetUtcMs !== null && exactSunsetUtcMs > exactSunriseUtcMs)
+                ? (exactSunsetUtcMs - exactSunriseUtcMs) / 1000
+                : null;
+            const dayLengthMins = exactDaySecs !== null
+                ? (Math.round(exactDaySecs / 60) + ((exactDaySecs % 60) >= 8 ? 0.1333 : 0))
+                : (ssBaseMins - srBaseMins);
+            const partLength = dayLengthMins / 8;
 
             const rahuParts = [8, 2, 7, 5, 6, 4, 3];
             const yamaParts = [5, 4, 3, 2, 1, 7, 6];
             const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
 
-            const rahuStartMin = srExactMins + ((rahuParts[dayIndex] - 1) * partLengthExact);
+            const rahuStartMin = srBaseMins + ((rahuParts[dayIndex] - 1) * partLength);
             rahuStartRaw = minsToTime(rahuStartMin);
-            rahuEndRaw = minsToTime(rahuStartMin + partLengthExact);
+            rahuEndRaw = minsToTime(rahuStartMin + partLength);
 
-            const yamaStartMin = srExactMins + ((yamaParts[dayIndex] - 1) * partLengthExact);
+            const yamaStartMin = srBaseMins + ((yamaParts[dayIndex] - 1) * partLength);
             yamaStartRaw = minsToTime(yamaStartMin);
-            yamaEndRaw = minsToTime(yamaStartMin + partLengthExact);
+            yamaEndRaw = minsToTime(yamaStartMin + partLength);
 
-            const gulikaStartMin = srExactMins + ((gulikaParts[dayIndex] - 1) * partLengthExact);
+            const gulikaStartMin = srBaseMins + ((gulikaParts[dayIndex] - 1) * partLength);
             gulikaStartRaw = minsToTime(gulikaStartMin);
-            gulikaEndRaw = minsToTime(gulikaStartMin + partLengthExact);
+            gulikaEndRaw = minsToTime(gulikaStartMin + partLength);
 
-            const muhurtaLengthExact = dayLengthExact / 15;
-            const middayExact = srExactMins + (dayLengthExact / 2);
-            abhijitStartRaw = minsToTime(middayExact - (muhurtaLengthExact / 2));
-            abhijitEndRaw = minsToTime(middayExact + (muhurtaLengthExact / 2));
+            const muhurtaLength = dayLengthMins / 15;
+            const midday = srBaseMins + (dayLengthMins / 2);
+            abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
+            abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
 
             const durmuhurthamSlots: { [key: number]: number } = {
                 0: 13, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
             const slot = durmuhurthamSlots[dayIndex] || 1;
-            const durStartMin = srExactMins + ((slot - 1) * muhurtaLengthExact);
+            const durStartMin = srBaseMins + ((slot - 1) * muhurtaLength);
             durmuhurthamStartRaw = minsToTime(durStartMin);
-            durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLengthExact);
+            durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLength);
 
-            const brahmaStartMin = srExactMins - 96;
-            const brahmaEndMin = srExactMins - 48;
+            const brahmaStartMin = srBaseMins - 96;
+            const brahmaEndMin = srBaseMins - 48;
             brahmaStartRaw = minsToTime(brahmaStartMin);
             brahmaEndRaw = minsToTime(brahmaEndMin);
         }
