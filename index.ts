@@ -1060,6 +1060,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
         let nasaSunriseHHMM = "";
         let nasaSunsetHHMM = "";
+        let exactSunriseUtcMs: number | null = null;
+        let exactSunsetUtcMs: number | null = null;
+
         if (nasaData && nasaData.sunRiseSetEvents.length > 0) {
             const todaySunEvents = nasaData.sunRiseSetEvents.filter(
                 (ev) => ev.utcMs >= dayStartUtcMs && ev.utcMs <= dayEndUtcMs
@@ -1067,10 +1070,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const rEv = todaySunEvents.find((e) => e.type === 'r');
             const sEv = todaySunEvents.find((e) => e.type === 's');
             if (rEv) {
+                exactSunriseUtcMs = rEv.utcMs;
                 const dIst = new Date(Math.round(rEv.utcMs / 60000) * 60000 + istOffsetMs);
                 nasaSunriseHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
             if (sEv) {
+                exactSunsetUtcMs = sEv.utcMs;
                 const dIst = new Date(Math.round(sEv.utcMs / 60000) * 60000 + istOffsetMs);
                 nasaSunsetHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
@@ -1095,14 +1100,23 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
 
-        const actualSunriseUtcMs = sunriseRaw && sunriseRaw.includes(':')
+        const actualSunriseUtcMs = exactSunriseUtcMs ?? (sunriseRaw && sunriseRaw.includes(':')
             ? (() => {
                 const parsedSr = parseLooseTimeParts(sunriseRaw);
                 return parsedSr && !isNaN(parsedSr.h) && !isNaN(parsedSr.m)
                     ? Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - istOffsetMs
                     : (nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
             })()
-            : (nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
+            : (nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000)));
+
+        const actualSunsetUtcMs = exactSunsetUtcMs ?? (sunsetRaw && sunsetRaw.includes(':')
+            ? (() => {
+                const parsedSs = parseLooseTimeParts(sunsetRaw);
+                return parsedSs && !isNaN(parsedSs.h) && !isNaN(parsedSs.m)
+                    ? Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - istOffsetMs
+                    : (actualSunriseUtcMs + 11.5 * 3600 * 1000);
+            })()
+            : (actualSunriseUtcMs + 11.5 * 3600 * 1000));
 
         // NASA JPL Horizons വഴി സൂര്യോദയത്തിന് ശേഷമുള്ള പഞ്ചാംഗ ദിനത്തിലെ കൃത്യമായ ചന്ദ്രോദയവും ചന്ദ്രാസ്തമയവും
         let moonriseText = "";
@@ -1135,41 +1149,44 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let durmuhurthamStartRaw = "", durmuhurthamEndRaw = "";
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
+        // കൃത്യമായ സൂര്യോദയ-സൂര്യാസ്തമയ മിനിറ്റ്/ദൈർഘ്യം ഉപയോഗിച്ച് രാഹുകാലം, ഗുളികകാലം, യമഗണ്ഡകാലം, അഭിജിത്ത് എന്നിവ 0 മിനിറ്റ് വ്യത്യാസത്തിൽ ചിട്ടപ്പെടുത്തുന്നു
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
-            const dayLength = ssMins - srMins;
-            const partLength = dayLength / 8;
+            const srExactMins = ((actualSunriseUtcMs + istOffsetMs) / 60000);
+            const ssExactMins = ((actualSunsetUtcMs + istOffsetMs) / 60000);
+            const dayLengthExact = ssExactMins - srExactMins;
+            const partLengthExact = dayLengthExact / 8;
 
             const rahuParts = [8, 2, 7, 5, 6, 4, 3];
             const yamaParts = [5, 4, 3, 2, 1, 7, 6];
             const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
 
-            const rahuStartMin = srMins + ((rahuParts[dayIndex] - 1) * partLength);
+            const rahuStartMin = srExactMins + ((rahuParts[dayIndex] - 1) * partLengthExact);
             rahuStartRaw = minsToTime(rahuStartMin);
-            rahuEndRaw = minsToTime(rahuStartMin + partLength);
+            rahuEndRaw = minsToTime(rahuStartMin + partLengthExact);
 
-            const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength);
+            const yamaStartMin = srExactMins + ((yamaParts[dayIndex] - 1) * partLengthExact);
             yamaStartRaw = minsToTime(yamaStartMin);
-            yamaEndRaw = minsToTime(yamaStartMin + partLength);
+            yamaEndRaw = minsToTime(yamaStartMin + partLengthExact);
 
-            const gulikaStartMin = srMins + ((gulikaParts[dayIndex] - 1) * partLength);
+            const gulikaStartMin = srExactMins + ((gulikaParts[dayIndex] - 1) * partLengthExact);
             gulikaStartRaw = minsToTime(gulikaStartMin);
-            gulikaEndRaw = minsToTime(gulikaStartMin + partLength);
+            gulikaEndRaw = minsToTime(gulikaStartMin + partLengthExact);
 
-            const muhurtaLength = dayLength / 15;
-            const midday = srMins + (dayLength / 2);
-            abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
-            abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
+            const muhurtaLengthExact = dayLengthExact / 15;
+            const middayExact = srExactMins + (dayLengthExact / 2);
+            abhijitStartRaw = minsToTime(middayExact - (muhurtaLengthExact / 2));
+            abhijitEndRaw = minsToTime(middayExact + (muhurtaLengthExact / 2));
 
             const durmuhurthamSlots: { [key: number]: number } = {
                 0: 13, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
             const slot = durmuhurthamSlots[dayIndex] || 1;
-            const durStartMin = srMins + ((slot - 1) * muhurtaLength);
+            const durStartMin = srExactMins + ((slot - 1) * muhurtaLengthExact);
             durmuhurthamStartRaw = minsToTime(durStartMin);
-            durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLength);
+            durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLengthExact);
 
-            const brahmaStartMin = srMins - 96;
-            const brahmaEndMin = srMins - 48;
+            const brahmaStartMin = srExactMins - 96;
+            const brahmaEndMin = srExactMins - 48;
             brahmaStartRaw = minsToTime(brahmaStartMin);
             brahmaEndRaw = minsToTime(brahmaEndMin);
         }
