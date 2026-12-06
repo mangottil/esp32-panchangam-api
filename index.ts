@@ -520,13 +520,13 @@ function buildSpecialYogasSpeech(dayIndex: number, nakIdx: number): string {
 }
 
 function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandrabalamText: string; tarabalamText: string } {
-    const r4Idx = (moonRashiIdx + 3) % 12;
+    const r4Idx = (moonRashiIdx + 9) % 12;
     const r4Name = rashiListMal[r4Idx];
     const r4Stars = rashiStarsWithPadaMap[r4Idx] || "";
-    const r8Idx = (moonRashiIdx + 7) % 12;
+    const r8Idx = (moonRashiIdx + 5) % 12;
     const r8Name = rashiListMal[r8Idx];
     const r8Stars = rashiStarsWithPadaMap[r8Idx] || "";
-    const r12Idx = (moonRashiIdx + 11) % 12;
+    const r12Idx = (moonRashiIdx + 1) % 12;
     const r12Name = rashiListMal[r12Idx];
     const r12Stars = rashiStarsWithPadaMap[r12Idx] || "";
     const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
