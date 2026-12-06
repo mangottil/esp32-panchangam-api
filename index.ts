@@ -1687,26 +1687,37 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
         }
 
+        const isPradoshamDay = activeTithiIdx === 12 || activeTithiIdx === 27;
+        const isThiruvathiraDay = activeNakIdx === 5;
+        const isMasaShivaratriDay = activeTithiIdx === 28;
+        const isPurnimaDay = activeTithiIdx === 14;
+        const isSpecialDharaDay = dayIndex === 1 || isPradoshamDay || isThiruvathiraDay || isMasaShivaratriDay || isPurnimaDay;
+
         if (activeTithiIdx !== -1) {
-            if ((activeTithiIdx === 12 || activeTithiIdx === 27) && ssMins > 0) {
+            if (isPradoshamDay && ssMins > 0) {
                 const pradoshaStartRaw = minsToTime(ssMins - 72);
                 const pradoshaEndRaw = minsToTime(ssMins + 72);
                 pujaParts.push(`പ്രദോഷ പൂജ, ${formatTimeSpoken(pradoshaStartRaw, "മുതൽ")}, ${formatTimeSpoken(pradoshaEndRaw, "വരെ")}.`);
             }
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
+            const shivaActionSuffix = isSpecialDharaDay ? "ഇന്ന് അഭിഷേകത്തിനും ധാരയ്ക്കും നല്ലത്." : "ഇന്ന് അഭിഷേകത്തിന് നല്ലത്.";
             if (shivaRem === 1) {
-                pujaParts.push(`ശിവവാസം കൈലാസത്തിൽ, അഭിഷേകം നല്ലത്.`);
+                pujaParts.push(`ഇന്ന് ശിവവാസം കൈലാസത്തിൽ, ${shivaActionSuffix}`);
             } else if (shivaRem === 2) {
-                pujaParts.push(`ശിവവാസം ഗൗരീസന്നിധിയിൽ, അഭിഷേകം നല്ലത്.`);
+                pujaParts.push(`ഇന്ന് ശിവവാസം ഗൗരീസന്നിധിയിൽ, ${shivaActionSuffix}`);
             } else if (shivaRem === 3) {
-                pujaParts.push(`ശിവവാസം വൃഷഭവാഹനത്തിൽ, അഭിഷേകം നല്ലത്.`);
+                pujaParts.push(`ഇന്ന് ശിവവാസം വൃഷഭവാഹനത്തിൽ, ${shivaActionSuffix}`);
+            } else if (isThiruvathiraDay || isMasaShivaratriDay) {
+                pujaParts.push(`ഇന്ന് ധാരയ്ക്ക് നല്ലത്.`);
             }
 
             const isAgniEarth = (((activeTithiIdx + 1) + weekdayNum + 1) % 4) === 0;
             if (isAgniEarth) {
                 pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ, ഹോമം നല്ലത്.`);
             }
+        } else if (isThiruvathiraDay) {
+            pujaParts.push(`ഇന്ന് ധാരയ്ക്ക് നല്ലത്.`);
         }
 
         const isBhagavathiSpecial = (
