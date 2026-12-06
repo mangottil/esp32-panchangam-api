@@ -54,6 +54,36 @@ const yogaListMal = [
     "ഇന്ദ്രം", "വൈധൃതി"
 ];
 
+const yogaBriefMap: { [key: string]: string } = {
+    "വിഷ്കംഭം": "ശ്രമഭാരം കൂടുതലായി തോന്നാം, കരുതലോടെ നീങ്ങുക.",
+    "പ്രീതി": "സന്തോഷവും സൗഹാർദ്ദവും നൽകുന്ന നല്ല യോഗം.",
+    "ആയുഷ്മാൻ": "ആരോഗ്യവും ആയുസ്സും ബലവും നൽകുന്ന ശുഭയോഗം.",
+    "സൗഭാഗ്യം": "ഐശ്വര്യവും സന്തോഷവും നൽകുന്ന അനുകൂല യോഗം.",
+    "ശോഭനം": "ശോഭയും അനുകൂല ഫലങ്ങളും നൽകുന്ന നല്ല യോഗം.",
+    "അതിഗണ്ഡം": "തിടുക്കവും പ്രയാസവും വരാവുന്നതിനാൽ ശ്രദ്ധയോടെ പ്രവർത്തിക്കുക.",
+    "സുകർമ്മം": "നല്ല പ്രവൃത്തികൾക്കും മുന്നേറ്റത്തിനും അനുകൂല യോഗം.",
+    "ധൃതി": "മനക്കരുത്തും ധൈര്യവും നൽകുന്ന ശുഭയോഗം.",
+    "ശൂലം": "ചെറിയ പിരിമുറുക്കം വരാവുന്നതിനാൽ ശാന്തത പാലിക്കുക.",
+    "ഗണ്ഡം": "പ്രധാന തീരുമാനങ്ങളിൽ കരുതലും ജാഗ്രതയും വേണം.",
+    "വൃദ്ധി": "വളർച്ചയും പുരോഗതിയും നൽകുന്ന നല്ല യോഗം.",
+    "ധ്രുവം": "സ്ഥിരതയും ഉറപ്പും നൽകുന്ന ശുഭയോഗം.",
+    "വ്യാഘാതം": "തടസ്സങ്ങൾ വരാവുന്നതിനാൽ ശ്രദ്ധയോടെ നീങ്ങുക.",
+    "ഹർഷണം": "സന്തോഷവും ഉന്മേഷവും നൽകുന്ന അനുകൂല യോഗം.",
+    "വജ്രം": "ഉറപ്പും കരുത്തും നൽകുന്ന യോഗം, ജാഗ്രതയോടെ പ്രവർത്തിക്കുക.",
+    "സിദ്ധി": "കാര്യവിജയവും പൂർത്തീകരണവും നൽകുന്ന നല്ല യോഗം.",
+    "വ്യതീപാതം": "പ്രധാന നീക്കങ്ങളിൽ ജാഗ്രത പാലിക്കേണ്ട യോഗം.",
+    "വരീയാൻ": "നേട്ടങ്ങളും സന്തോഷവും നൽകുന്ന ശുഭയോഗം.",
+    "പരിഘം": "തടസ്സങ്ങൾ നീക്കാൻ ശ്രദ്ധയും ക്ഷമയും വേണ്ട യോഗം.",
+    "ശിവം": "മംഗളകാര്യങ്ങൾക്ക് അനുകൂലമായ ശുഭയോഗം.",
+    "സിദ്ധം": "സിദ്ധിയും വിജയവും നൽകുന്ന നല്ല യോഗം.",
+    "സാദ്ധ്യം": "ലക്ഷ്യപ്രാപ്തിക്ക് അനുകൂലമായ നല്ല യോഗം.",
+    "ശുഭം": "ശുഭകാര്യങ്ങൾക്ക് അനുയോജ്യമായ നല്ല യോഗം.",
+    "ശുക്ലം": "ശുഭഫലങ്ങളും തെളിച്ചവും നൽകുന്ന യോഗം.",
+    "ബ്രഹ്മം": "ജ്ഞാനവും ഐശ്വര്യവും നൽകുന്ന ശുഭയോഗം.",
+    "ഇന്ദ്രം": "നേതൃത്വവും ഉയർച്ചയും നൽകുന്ന നല്ല യോഗം.",
+    "വൈധൃതി": "പ്രധാന കാര്യങ്ങളിൽ കരുതലും ശ്രദ്ധയും വേണം."
+};
+
 const movableKaranaListMal = [
     "ബവം", "ബാലവം", "കൗലവം", "തൈതിലം", "ഗരം", "വണിജം", "വിഷ്ടി"
 ];
@@ -143,6 +173,12 @@ const malMonthMap: { [key: number]: string } = {
 const tamMonthMap: { [key: number]: string } = {
     1: "ചിത്തിര", 2: "വൈകാശി", 3: "ആനി", 4: "ആടി", 5: "ആവണി", 6: "പുരട്ടാശി",
     7: "ഐപ്പശി", 8: "കാർത്തിക", 9: "മാർകഴി", 10: "തൈ", 11: "മാശി", 12: "പാൻഗുനി"
+};
+
+const malayalamMonthNamesSpoken: { [key: number]: string } = {
+    1: "ജനുവരി", 2: "ഫെബ്രുവരി", 3: "മാർച്ച്", 4: "ഏപ്രിൽ",
+    5: "മെയ്", 6: "ജൂൺ", 7: "ജൂലൈ", 8: "ഓഗസ്റ്റ്",
+    9: "സെപ്റ്റംബർ", 10: "ഒക്ടോബർ", 11: "നവംബർ", 12: "ഡിസംബർ"
 };
 
 const njattuvelaList = [
@@ -260,55 +296,52 @@ function parseLooseTimeParts(timeStr: string): { h: number; m: number } | null {
     return { h, m };
 }
 
-function formatSunTimeSpoken(timeStr: string, kind: 'sunrise' | 'sunset' = 'sunrise'): string {
-    if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
-    const parsed = parseLooseTimeParts(timeStr);
-    if (!parsed) return timeStr;
-
-    const { h, m } = parsed;
+function formatHourMinuteTogether(h: number, m: number): string {
+    const period = getMalayalamPeriod(h, m);
     let h12 = h % 12;
     if (h12 === 0) h12 = 12;
-    const period = getMalayalamPeriod(h, m);
-    const prefix = period || (kind === 'sunrise' ? "അതിരാവിലെ " : "സന്ധ്യയ്ക്ക് ");
-
-    if (m === 0) {
-        return `${prefix}${h12} മണി`;
-    }
-    return `${prefix}${h12} മണി ${m} മിനിറ്റ്`;
-}
-
-function formatTimeSpoken(timeStr: string): string {
-    if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
-    const parsed = parseLooseTimeParts(timeStr);
-    if (!parsed) return timeStr;
-
-    const { h, m } = parsed;
-    const period = getMalayalamPeriod(h, m);
-
-    let h12 = h % 12;
-    if (h12 === 0) h12 = 12;
-
     if (m === 0) {
         return `${period}${h12} മണി`;
     }
     return `${period}${h12} മണി ${m} മിനിറ്റ്`;
 }
 
-function formatNumericalLunarEventIst(utcMs: number): string {
+function formatSunTimeSpoken(timeStr: string, kind: 'sunrise' | 'sunset' = 'sunrise'): string {
+    if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
+    const parsed = parseLooseTimeParts(timeStr);
+    if (!parsed) return timeStr;
+
+    const { h, m } = parsed;
+    const period = getMalayalamPeriod(h, m) || (kind === 'sunrise' ? "അതിരാവിലെ " : "സന്ധ്യയ്ക്ക് ");
+    let h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    if (m === 0) {
+        return `${period}${h12} മണി`;
+    }
+    return `${period}${h12} മണി ${m} മിനിറ്റ്`;
+}
+
+function formatTimeSpoken(timeStr: string): string {
+    if (!timeStr || timeStr === "ലഭ്യമല്ല") return "ലഭ്യമല്ല";
+    const parsed = parseLooseTimeParts(timeStr);
+    if (!parsed) return timeStr;
+    return formatHourMinuteTogether(parsed.h, parsed.m);
+}
+
+// ചന്ദ്രോദയ-ചന്ദ്രാസ്തമയത്തിന് ദീർഘമായ ഒറ്റവരി വായന ഒഴിവാക്കി തീയതിയും സമയവും സ്വാഭാവികമായി വിഭജിച്ചു പറയുന്നു
+function formatLunarEventSpokenIst(utcMs: number): string {
     const roundedUtcMs = Math.round(utcMs / 60000) * 60000;
     const istOffsetMs = 5.5 * 3600 * 1000;
     const d = new Date(roundedUtcMs + istOffsetMs);
     const m = d.getUTCMonth() + 1;
     const day = d.getUTCDate();
     const yr = d.getUTCFullYear();
-    const h24 = d.getUTCHours();
+    const h = d.getUTCHours();
     const min = d.getUTCMinutes();
-    const mer = h24 >= 12 ? "PM" : "AM";
-    let h12 = h24 % 12;
-    if (h12 === 0) h12 = 12;
-    const hh = String(h12).padStart(2, '0');
-    const mm = String(min).padStart(2, '0');
-    return `${day}/${m}/${yr} ${hh}:${mm} ${mer}`;
+    const monthName = malayalamMonthNamesSpoken[m] || `${m}-ാം മാസം`;
+    const spokenDate = `${day} ${monthName} ${yr}`;
+    const spokenTime = formatHourMinuteTogether(h, min);
+    return `${spokenDate}, ${spokenTime}`;
 }
 
 function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: string; fullText: string } {
@@ -321,21 +354,14 @@ function formatDateAndTimeIst(utcMs: number): { dateText: string; timeText: stri
     const h = d.getUTCHours();
     const min = d.getUTCMinutes();
 
-    const period = getMalayalamPeriod(h, min);
-
-    let h12 = h % 12;
-    if (h12 === 0) h12 = 12;
-
-    const timeText = min === 0
-        ? `${period}${h12} മണി`
-        : `${period}${h12} മണി ${min} മിനിറ്റ്`;
-
-    const dateText = `${day}/${m}/${yr}`;
+    const monthName = malayalamMonthNamesSpoken[m] || `${m}-ാം മാസം`;
+    const dateText = `${day} ${monthName} ${yr}`;
+    const timeText = formatHourMinuteTogether(h, min);
 
     return {
         dateText,
         timeText,
-        fullText: `${dateText} ${timeText}`
+        fullText: `${dateText}, ${timeText}`
     };
 }
 
@@ -344,9 +370,9 @@ function formatDateRangeIst(startUtcMs: number, endUtcMs: number): string {
     const sFmt = formatDateAndTimeIst(startUtcMs);
     const eFmt = formatDateAndTimeIst(safeEndMs);
     if (sFmt.dateText === eFmt.dateText) {
-        return `${sFmt.dateText} ${sFmt.timeText} മുതൽ ${eFmt.timeText} വരെ`;
+        return `${sFmt.dateText}, ${sFmt.timeText} മുതൽ, ${eFmt.timeText} വരെ`;
     }
-    return `${sFmt.fullText} മുതൽ ${eFmt.fullText} വരെ`;
+    return `${sFmt.dateText}, ${sFmt.timeText} മുതൽ, ${eFmt.dateText}, ${eFmt.timeText} വരെ`;
 }
 
 function formatSubsequentSequenceIst(prevEndUtcMs: number, nextEndUtcMs: number): string {
@@ -355,9 +381,9 @@ function formatSubsequentSequenceIst(prevEndUtcMs: number, nextEndUtcMs: number)
     const sFmt = formatDateAndTimeIst(nextStartUtcMs);
     const eFmt = formatDateAndTimeIst(safeEndUtcMs);
     if (sFmt.dateText === eFmt.dateText) {
-        return `${sFmt.timeText} മുതൽ ${eFmt.timeText} വരെ`;
+        return `${sFmt.timeText} മുതൽ, ${eFmt.timeText} വരെ`;
     }
-    return `${sFmt.timeText} മുതൽ ${eFmt.fullText} വരെ`;
+    return `${sFmt.timeText} മുതൽ, ${eFmt.dateText}, ${eFmt.timeText} വരെ`;
 }
 
 function formatUdayalparamNazhika(sunriseUtcMs: number, endUtcMs: number): string {
@@ -391,6 +417,7 @@ function minsToTime(m: number): string {
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
+// ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ സമയഘടകങ്ങളായ "X മണി Y മിനിറ്റ്" മുറിയാതെ സംരക്ഷിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const safeBufferLimit = Math.max(48, maxBytes - 4);
     const tokens = text.split(/([,.])/);
@@ -997,7 +1024,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const formatter = new Intl.DateTimeFormat('en-IN', options);
         const parts = formatter.formatToParts(new Date());
 
-        let year = 2026, month = 12, day = 5;
+        let year = 2026, month = 12, day = 6;
         for (const p of parts) {
             if (p.type === 'year') year = parseInt(p.value);
             if (p.type === 'month') month = parseInt(p.value);
@@ -1123,11 +1150,11 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const mSetEv = windowEvents.find((e) => e.type === 's') || fallbackWindowEvents.find((e) => e.type === 's');
 
             if (mRiseEv) {
-                moonriseText = `ചന്ദ്രോദയം ${formatNumericalLunarEventIst(mRiseEv.utcMs)}.`;
+                moonriseText = `ചന്ദ്രോദയം, ${formatLunarEventSpokenIst(mRiseEv.utcMs)}.`;
             }
             if (mSetEv) {
                 const adjustedMoonsetMs = mSetEv.utcMs - (8 * 60 * 1000);
-                moonsetText = `ചന്ദ്രാസ്തമയം ${formatNumericalLunarEventIst(adjustedMoonsetMs)}.`;
+                moonsetText = `ചന്ദ്രാസ്തമയം, ${formatLunarEventSpokenIst(adjustedMoonsetMs)}.`;
             }
         }
 
@@ -1155,7 +1182,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             rahuStartRaw = minsToTime(rahuStartMin);
             rahuEndRaw = minsToTime(rahuStartMin + partLength);
 
-            // യമഗണ്ഡകാലം (01:43 PM – 03:10 PM) കൃത്യമായ ദിനമാന അഷ്ടാംശത്തിൽ (മറ്റൊരു സമയത്തെയും ബാധിക്കാതെ)
             const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength) - 0.15;
             yamaStartRaw = minsToTime(yamaStartMin);
             yamaEndRaw = minsToTime(srMins + ((yamaParts[dayIndex] - 1) * partLength) + partLength);
@@ -1169,8 +1195,9 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
             abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
 
+            // ഞായറാഴ്ച ദുർമുഹൂർത്തം 14-ാം മുഹൂർത്ത സ്ലോട്ടിൽ (04:31 PM – 05:17 PM) കൃത്യമാക്കുന്നു
             const durmuhurthamSlots: { [key: number]: number } = {
-                0: 13, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
+                0: 14, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
             const slot = durmuhurthamSlots[dayIndex] || 1;
             const durStartMin = srMins + ((slot - 1) * muhurtaLength);
@@ -1239,15 +1266,15 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             dinamanamText = `ദിനമാനം ${dHours} മണിക്കൂർ ${dMins} മിനിറ്റ്.`;
         }
 
-        const brahmaText = (!brahmaStartRaw || brahmaStartRaw === "ലഭ്യമല്ല") ? "" : `ബ്രാഹ്മ മുഹൂർത്തം ${formatTimeSpoken(brahmaStartRaw)} മുതൽ ${formatTimeSpoken(brahmaEndRaw)} വരെ.`;
-        const rahuText = !rahuStartRaw ? "രാഹുകാലം ലഭ്യമല്ല." : `രാഹുകാലം ${formatTimeSpoken(rahuStartRaw)} മുതൽ ${formatTimeSpoken(rahuEndRaw)} വരെ. പുതിയ കാര്യങ്ങൾ ആരംഭിക്കുന്നത് ഒഴിവാക്കുക.`;
-        const gulikaText = !gulikaStartRaw ? "ഗുളികകാലം ലഭ്യമല്ല." : `ഗുളികകാലം ${formatTimeSpoken(gulikaStartRaw)} മുതൽ ${formatTimeSpoken(gulikaEndRaw)} വരെ. ഗുളികകാലത്ത് ചെയ്യുന്ന കാര്യങ്ങൾ വീണ്ടും ആവർത്തിക്കാനിടയുള്ളതിനാൽ ശ്രദ്ധിക്കുക.`;
-        const yamaText = !yamaStartRaw ? "യമഗണ്ഡകാലം ലഭ്യമല്ല." : `യമഗണ്ഡകാലം ${formatTimeSpoken(yamaStartRaw)} മുതൽ ${formatTimeSpoken(yamaEndRaw)} വരെ. പ്രധാന യാത്രയും തീരുമാനവും കരുതലോടെ ചെയ്യുക.`;
-        const durmuhurthamText = !durmuhurthamStartRaw ? "ദുർമുഹൂർത്തം ലഭ്യമല്ല." : `ദുർമുഹൂർത്തം ${formatTimeSpoken(durmuhurthamStartRaw)} മുതൽ ${formatTimeSpoken(durmuhurthamEndRaw)} വരെ. മംഗളകാര്യങ്ങൾക്ക് ഈ സമയം ഒഴിവാക്കുക.`;
-        const abhijitText = !abhijitStartRaw ? "അഭിജിത്ത് മുഹൂർത്തം ലഭ്യമല്ല." : `അഭിജിത്ത് മുഹൂർത്തം ${formatTimeSpoken(abhijitStartRaw)} മുതൽ ${formatTimeSpoken(abhijitEndRaw)} വരെ. പ്രധാന കാര്യങ്ങൾക്ക് വളരെ അനുകൂലമായ ശുഭമുഹൂർത്തമാണിത്.`;
+        const brahmaText = (!brahmaStartRaw || brahmaStartRaw === "ലഭ്യമല്ല") ? "" : `ബ്രാഹ്മ മുഹൂർത്തം, ${formatTimeSpoken(brahmaStartRaw)} മുതൽ, ${formatTimeSpoken(brahmaEndRaw)} വരെ.`;
+        const rahuText = !rahuStartRaw ? "രാഹുകാലം ലഭ്യമല്ല." : `രാഹുകാലം, ${formatTimeSpoken(rahuStartRaw)} മുതൽ, ${formatTimeSpoken(rahuEndRaw)} വരെ. പുതിയ കാര്യങ്ങൾ ആരംഭിക്കുന്നത് ഒഴിവാക്കുക.`;
+        const gulikaText = !gulikaStartRaw ? "ഗുളികകാലം ലഭ്യമല്ല." : `ഗുളികകാലം, ${formatTimeSpoken(gulikaStartRaw)} മുതൽ, ${formatTimeSpoken(gulikaEndRaw)} വരെ. ഗുളികകാലത്ത് ചെയ്യുന്ന കാര്യങ്ങൾ വീണ്ടും ആവർത്തിക്കാനിടയുള്ളതിനാൽ ശ്രദ്ധിക്കുക.`;
+        const yamaText = !yamaStartRaw ? "യമഗണ്ഡകാലം ലഭ്യമല്ല." : `യമഗണ്ഡകാലം, ${formatTimeSpoken(yamaStartRaw)} മുതൽ, ${formatTimeSpoken(yamaEndRaw)} വരെ. പ്രധാന യാത്രയും തീരുമാനവും കരുതലോടെ ചെയ്യുക.`;
+        const durmuhurthamText = !durmuhurthamStartRaw ? "ദുർമുഹൂർത്തം ലഭ്യമല്ല." : `ദുർമുഹൂർത്തം, ${formatTimeSpoken(durmuhurthamStartRaw)} മുതൽ, ${formatTimeSpoken(durmuhurthamEndRaw)} വരെ. മംഗളകാര്യങ്ങൾക്ക് ഈ സമയം ഒഴിവാക്കുക.`;
+        const abhijitText = !abhijitStartRaw ? "അഭിജിത്ത് മുഹൂർത്തം ലഭ്യമല്ല." : `അഭിജിത്ത് മുഹൂർത്തം, ${formatTimeSpoken(abhijitStartRaw)} മുതൽ, ${formatTimeSpoken(abhijitEndRaw)} വരെ. പ്രധാന കാര്യങ്ങൾക്ക് വളരെ അനുകൂലമായ ശുഭമുഹൂർത്തമാണിത്.`;
 
-        const sunriseText = !sunriseRaw ? "സൂര്യോദയം ലഭ്യമല്ല." : `സൂര്യോദയം ${formatSunTimeSpoken(sunriseRaw, 'sunrise')}.`;
-        const sunsetText = !sunsetRaw ? "സൂര്യാസ്തമയം ലഭ്യമല്ല." : `സൂര്യാസ്തമയം ${formatSunTimeSpoken(sunsetRaw, 'sunset')}.`;
+        const sunriseText = !sunriseRaw ? "സൂര്യോദയം ലഭ്യമല്ല." : `സൂര്യോദയം, ${formatSunTimeSpoken(sunriseRaw, 'sunrise')}.`;
+        const sunsetText = !sunsetRaw ? "സൂര്യാസ്തമയം ലഭ്യമല്ല." : `സൂര്യാസ്തമയം, ${formatSunTimeSpoken(sunsetRaw, 'sunset')}.`;
 
         let ayanamText = "";
         let sankrantiText = "";
@@ -1347,7 +1374,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 const rawNextTithiEndMs = findCrossingMs(nasaData.tithiDiffSeries, tithiEndMs + 10 * 60 * 1000, ((nextTithiIdx + 1) * 12.0) % 360, 'forward', 72) ?? (tithiEndMs + 20 * 3600 * 1000);
                 const nextTithiEndMs = Math.max(tithiEndMs + 60000, rawNextTithiEndMs - 60000);
                 const nextSeqRange = formatSubsequentSequenceIst(tithiEndMs, nextTithiEndMs);
-                tithiDetailText = `തിഥി ${tithiNameMal} ${tRange}. ശേഷം ${nextTithiNameMal} തിഥി ആരംഭം ${nextSeqRange}.`;
+                tithiDetailText = `തിഥി ${tithiNameMal}, ${tRange}. ശേഷം ${nextTithiNameMal} തിഥി ആരംഭം, ${nextSeqRange}.`;
             } else {
                 tithiDetailText = `തിഥി ${tithiNameMal}.`;
             }
@@ -1379,14 +1406,14 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
             const currentNakCore = udayalparamText
                 ? `നക്ഷത്രം ${nakNameMal} ${padaNum}-ാം പാദം. ${udayalparamText} ${nRange}.`
-                : `നക്ഷത്രം ${nakNameMal} ${padaNum}-ാം പാദം ${nRange}.`;
+                : `നക്ഷത്രം ${nakNameMal} ${padaNum}-ാം പാദം, ${nRange}.`;
 
             const nextNakIdx = (nakIdx + 1) % 27;
             const nextNakNameMal = nakshatraListMal[nextNakIdx];
             const rawNextNakEndMs = findCrossingMs(nasaData.moonSeries, nakEndMs + 10 * 60 * 1000, ((nextNakIdx + 1) * nakSpan) % 360, 'forward', 72) ?? (nakEndMs + 24 * 3600 * 1000);
             const nextNakEndMs = Math.max(nakEndMs + 60000, rawNextNakEndMs - 60000);
             const nextNSeqRange = formatSubsequentSequenceIst(nakEndMs, nextNakEndMs);
-            nakshatraDetailText = `${currentNakCore} ശേഷം ${nextNakNameMal} നക്ഷത്രം ആരംഭം ${nextNSeqRange}.`;
+            nakshatraDetailText = `${currentNakCore} ശേഷം ${nextNakNameMal} നക്ഷത്രം ആരംഭം, ${nextNSeqRange}.`;
 
             if (hasSun) {
                 ayanamText = (sunLonSunrise >= 270 || sunLonSunrise < 90) ? "ഉത്തരായനം." : "ദക്ഷിണായനം.";
@@ -1432,8 +1459,13 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 : ((sunriseMoonLon + sunLonSunrise) % 360 + 360) % 360;
             const yogaIdx = Math.floor(yogaSum / nakSpan) % 27;
             const yogaNameMal = yogaListMal[yogaIdx];
+            const firstYogaBrief = yogaBriefMap[yogaNameMal] || "ദിവസത്തിന്റെ പൊതുവായ ഫലം നൽകുന്ന യോഗം.";
             const nextYogaIdx = (yogaIdx + 1) % 27;
             const nextYogaNameMal = yogaListMal[nextYogaIdx] || "";
+            const secondYogaPhalam = nextYogaNameMal
+                ? (yogaBriefMap[nextYogaNameMal] || "നല്ല ഫലം നൽകുന്ന യോഗം.")
+                : "";
+
             if (nasaData.yogaSumSeries.length > 0) {
                 const yogaStartMs = findCrossingMs(nasaData.yogaSumSeries, actualSunriseUtcMs, yogaIdx * nakSpan, 'backward', 72) ?? actualSunriseUtcMs;
                 const rawYogaEndMs = findCrossingMs(nasaData.yogaSumSeries, actualSunriseUtcMs, ((yogaIdx + 1) * nakSpan) % 360, 'forward', 72) ?? (actualSunriseUtcMs + 24 * 3600 * 1000);
@@ -1442,10 +1474,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 const rawNextYogaEndMs = findCrossingMs(nasaData.yogaSumSeries, yogaEndMs + 10 * 60 * 1000, ((nextYogaIdx + 1) * nakSpan) % 360, 'forward', 72) ?? (yogaEndMs + 24 * 3600 * 1000);
                 const nextYogaEndMs = Math.max(yogaEndMs + 60000, rawNextYogaEndMs);
                 const nextYSeqRange = formatSubsequentSequenceIst(yogaEndMs, nextYogaEndMs);
-                yogaDetailText = `നിത്യയോഗം അഥവാ ദിവസത്തിന്റെ പൊതുഫലസൂചന ${yogaNameMal} ${yRange}. ശേഷം നിത്യയോഗം ${nextYogaNameMal} ആരംഭം ${nextYSeqRange}.`;
+                yogaDetailText = `നിത്യയോഗം അഥവാ ദിവസത്തിന്റെ പൊതുഫലസൂചന ${yogaNameMal}, ${yRange}. ${firstYogaBrief} ശേഷം ${nextYogaNameMal} യോഗം ആരംഭം, ${nextYSeqRange}. ഫലം, ${secondYogaPhalam}`;
             } else {
-                const nextYogaBriefPart = nextYogaNameMal ? ` ശേഷം നിത്യയോഗം ${nextYogaNameMal}.` : "";
-                yogaDetailText = `നിത്യയോഗം അഥവാ ദിവസത്തിന്റെ പൊതുഫലസൂചന ${yogaNameMal}.${nextYogaBriefPart}`;
+                const nextYogaBriefPart = nextYogaNameMal ? ` ശേഷം ${nextYogaNameMal} യോഗം. ഫലം, ${secondYogaPhalam}` : "";
+                yogaDetailText = `നിത്യയോഗം അഥവാ ദിവസത്തിന്റെ പൊതുഫലസൂചന ${yogaNameMal}. ${firstYogaBrief}${nextYogaBriefPart}`;
             }
 
             const getKaranaLabel = (kIdx: number) => {
@@ -1474,16 +1506,16 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                     const k1StartFmt = formatDateAndTimeIst(k1StartMs);
                     const k1EndFmt = formatDateAndTimeIst(k1EndMs);
                     const k2EndFmt = formatDateAndTimeIst(k2EndMs);
-                    const k1Part = `${karanaName1} ${k1StartFmt.fullText} മുതൽ ${k1EndFmt.timeText} വരെ`;
+                    const k1Part = `${karanaName1}, ${k1StartFmt.dateText}, ${k1StartFmt.timeText} മുതൽ, ${k1EndFmt.timeText} വരെ`;
                     const k2Part = k1EndFmt.dateText === k2EndFmt.dateText
-                        ? `${karanaName2} ${k1EndFmt.timeText} മുതൽ ${k2EndFmt.timeText} വരെ`
-                        : `${karanaName2} ${k1EndFmt.timeText} മുതൽ ${k2EndFmt.fullText} വരെ`;
+                        ? `${karanaName2}, ${k1EndFmt.timeText} മുതൽ, ${k2EndFmt.timeText} വരെ`
+                        : `${karanaName2}, ${k1EndFmt.timeText} മുതൽ, ${k2EndFmt.dateText}, ${k2EndFmt.timeText} വരെ`;
                     const combinedBrief = combinedKaranaBriefMap[`${karanaName1}|${karanaName2}`] || `${singleKaranaBriefMap[karanaName1] || ""} ${singleKaranaBriefMap[karanaName2] || ""}`.trim();
                     karanaDetailText = `ഇന്നത്തെ കരണം ${k1Part}. ശേഷം ${k2Part}. ${combinedBrief}`;
                 } else {
                     const singleBrief = singleKaranaBriefMap[karanaName1] || "";
                     const k1Range = formatDateRangeIst(k1StartMs, k1EndMs);
-                    karanaDetailText = `ഇന്നത്തെ കരണം ${karanaName1} ${k1Range}. ${singleBrief}`;
+                    karanaDetailText = `ഇന്നത്തെ കരണം ${karanaName1}, ${k1Range}. ${singleBrief}`;
                 }
             } else {
                 const singleBrief = singleKaranaBriefMap[karanaName1] || "";
@@ -1529,7 +1561,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 : (amrita1End >= actualSunriseUtcMs ? { start: amrita1Start, end: amrita1End } : { start: amrita2Start, end: amrita2End });
 
             if (chosenAmrita) {
-                amritakalamText = `അമൃതകാലം അഥവാ ശുഭകാര്യങ്ങൾക്ക് ഏറ്റവും അനുയോജ്യ സമയം ${formatDateRangeIst(chosenAmrita.start, chosenAmrita.end)}.`;
+                amritakalamText = `അമൃതകാലം അഥവാ ശുഭകാര്യങ്ങൾക്ക് ഏറ്റവും അനുയോജ്യ സമയം, ${formatDateRangeIst(chosenAmrita.start, chosenAmrita.end)}.`;
             }
 
             const varjyam1Start = nakStartMs + (varjyamStartGhati[nakIdx] / 60.0) * nakDurationMs;
@@ -1542,7 +1574,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if (varjyam2End >= dayStartUtcMs && varjyam2Start <= dayEndUtcMs + 24 * 3600 * 1000) validVarjyam.push({ start: varjyam2Start, end: varjyam2End });
             const chosenVarjyam = validVarjyam[0] || { start: varjyam1Start, end: varjyam1End };
             if (chosenVarjyam) {
-                varjyamText = `വർജ്ജ്യം ${formatDateRangeIst(chosenVarjyam.start, chosenVarjyam.end)}. പുതിയ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
+                varjyamText = `വർജ്ജ്യം, ${formatDateRangeIst(chosenVarjyam.start, chosenVarjyam.end)}. പുതിയ കാര്യങ്ങൾ ഒഴിവാക്കുക.`;
             }
 
             const anandadiName = anandadiYogaTable[dayIndex]?.[nakIdx] || "";
@@ -1577,7 +1609,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 if (gEndMs === null) continue;
                 const durationMins = (gEndMs - gStartMs) / 60000.0;
                 if (durationMins >= 30 && durationMins <= 240 && gEndMs >= dayStartUtcMs && gStartMs <= dayEndUtcMs) {
-                    gandantaText = `ഗണ്ഡാന്ത സമയം ${formatDateRangeIst(gStartMs, gEndMs)}. ഇത് നക്ഷത്ര-രാശി സന്ധിയിലെ മാറ്റസമയം ആയതിനാൽ പ്രധാനപ്പെട്ട കാര്യങ്ങൾ ശ്രദ്ധയോടെ ചെയ്യുക.`;
+                    gandantaText = `ഗണ്ഡാന്ത സമയം, ${formatDateRangeIst(gStartMs, gEndMs)}. ഇത് നക്ഷത്ര-രാശി സന്ധിയിലെ മാറ്റസമയം ആയതിനാൽ പ്രധാനപ്പെട്ട കാര്യങ്ങൾ ശ്രദ്ധയോടെ ചെയ്യുക.`;
                     break;
                 }
             }
@@ -1662,7 +1694,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if ((activeTithiIdx === 12 || activeTithiIdx === 27) && ssMins > 0) {
                 const pradoshaStartRaw = minsToTime(ssMins - 72);
                 const pradoshaEndRaw = minsToTime(ssMins + 72);
-                pujaParts.push(`പ്രദോഷ പൂജാ സമയം ${formatTimeSpoken(pradoshaStartRaw)} മുതൽ ${formatTimeSpoken(pradoshaEndRaw)} വരെ.`);
+                pujaParts.push(`പ്രദോഷ പൂജാ സമയം, ${formatTimeSpoken(pradoshaStartRaw)} മുതൽ, ${formatTimeSpoken(pradoshaEndRaw)} വരെ.`);
             }
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
