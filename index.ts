@@ -205,13 +205,13 @@ const varaadhipanMap: { [key: number]: string } = {
 };
 
 const weekdayPujaMap: { [key: number]: string } = {
-    0: "ഇന്ന് സൂര്യഭഗവാനും ശിവനും പ്രാധാന്യം. ആദിത്യഹൃദയ ജപത്തിനും സൂര്യനമസ്കാരത്തിനും നല്ലത്.",
-    1: "ഇന്ന് ശിവപാർവ്വതിമാർക്കും ചന്ദ്രനും പ്രാധാന്യം. ശിവപൂജയ്ക്കും ജലധാരയ്ക്കും നല്ലത്.",
-    2: "ഇന്ന് ദേവി, സുബ്രഹ്മണ്യൻ, ഗണപതി എന്നിവർക്ക് പ്രാധാന്യം. ദേവീ പൂജയ്ക്കും വഴിപാടുകൾക്കും നല്ലത്.",
-    3: "ഇന്ന് മഹാവിഷ്ണു, ശ്രീകൃഷ്ണൻ, ബുധൻ എന്നിവർക്ക് പ്രാധാന്യം. വിഷ്ണുസഹസ്രനാമ ജപത്തിന് നല്ലത്.",
-    4: "ഇന്ന് മഹാവിഷ്ണുവിനും ഗുരുവിനും പ്രാധാന്യം. വിഷ്ണുപൂജയ്ക്കും ഗുരുപ്രാർത്ഥനയ്ക്കും വിശേഷം.",
-    5: "ഇന്ന് മഹാലക്ഷ്മിക്കും ഭഗവതിക്കും പ്രാധാന്യം. ലളിതാസഹസ്രനാമ ജപത്തിനും വിളക്കുവയ്പ്പിനും വിശേഷം.",
-    6: "ഇന്ന് ശാസ്താവ്, ഹനുമാൻ, ശനി എന്നിവർക്ക് പൂജയും നെയ്‌വിളക്കും ശനിദോഷ പരിഹാരത്തിന് നല്ലത്."
+    0: "സൂര്യൻ, ശിവൻ, ഗണപതി പ്രാധാന്യം. സൂര്യനമസ്കാരം, ശിവപൂജ, വഴിപാടുകൾ നല്ലത്.",
+    1: "ശിവപാർവ്വതിമാർ, ചന്ദ്രൻ, ഗണപതി പ്രാധാന്യം. ശിവപൂജ, ജലധാര, വഴിപാടുകൾ നല്ലത്.",
+    2: "ഭഗവതി, സുബ്രഹ്മണ്യൻ, ഗണപതി പ്രാധാന്യം. ദേവീ പൂജ, വഴിപാടുകൾ നല്ലത്.",
+    3: "മഹാവിഷ്ണു, ശ്രീകൃഷ്ണൻ, ഗണപതി പ്രാധാന്യം. മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം വിശേഷം.",
+    4: "മഹാവിഷ്ണു, ഗുരു, ശിവൻ പ്രാധാന്യം. മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം, ഗുരുപ്രാർത്ഥന വിശേഷം.",
+    5: "ഭഗവതി, മഹാലക്ഷ്മി, വിഷ്ണു പ്രാധാന്യം. ഭഗവതി പൂജ, ലളിതാസഹസ്രനാമം, വിളക്കുവയ്പ്പ് വിശേഷം.",
+    6: "ശാസ്താവ്, ഹനുമാൻ, ശനി പ്രാധാന്യം. നെയ്‌വിളക്ക്, ശനിദോഷ പരിഹാരത്തിന് നല്ലത്."
 };
 
 const varjyamStartGhati = [
@@ -1677,13 +1677,13 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const isVishnuSpecial = (activeTithiIdx === 10 || activeTithiIdx === 25 || activeTithiIdx === 11 || activeTithiIdx === 26 || activeNakIdx === 21);
 
         if (dayIndex === 4 && isVishnuSpecial) {
-            pujaParts.push(`ഇന്ന് മഹാവിഷ്ണു പൂജയ്ക്കും സഹസ്രനാമ ജപത്തിനും ഗുരു പൂജയ്ക്കും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം, ഗുരു പൂജ വിശേഷം.`);
         } else {
             if (weekdayPujaMap[dayIndex]) {
                 pujaParts.push(weekdayPujaMap[dayIndex]);
             }
             if (isVishnuSpecial && dayIndex !== 4) {
-                pujaParts.push(`ഇന്ന് മഹാവിഷ്ണു പൂജയ്ക്കും സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
+                pujaParts.push(`മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം വിശേഷം.`);
             }
         }
 
@@ -1691,21 +1691,21 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if ((activeTithiIdx === 12 || activeTithiIdx === 27) && ssMins > 0) {
                 const pradoshaStartRaw = minsToTime(ssMins - 72);
                 const pradoshaEndRaw = minsToTime(ssMins + 72);
-                pujaParts.push(`പ്രദോഷ പൂജാ സമയം, ${formatTimeSpoken(pradoshaStartRaw, "മുതൽ")}, ${formatTimeSpoken(pradoshaEndRaw, "വരെ")}.`);
+                pujaParts.push(`പ്രദോഷ പൂജ, വൈകുന്നേരം, ${formatTimeSpoken(pradoshaStartRaw, "മുതൽ")}, ${formatTimeSpoken(pradoshaEndRaw, "വരെ")}.`);
             }
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
             if (shivaRem === 1) {
-                pujaParts.push(`ഇന്ന് ശിവവാസം കൈലാസത്തിൽ ആയതിനാൽ സുഖത്തിനും സമാധാനത്തിനും അഭിഷേകം അത്യുത്തമം.`);
+                pujaParts.push(`ശിവവാസം കൈലാസത്തിൽ, അഭിഷേകം നല്ലത്.`);
             } else if (shivaRem === 2) {
-                pujaParts.push(`ഇന്ന് ശിവവാസം ഗൗരീസന്നിധിയിൽ ആയതിനാൽ സൗഭാഗ്യത്തിനും ഐശ്വര്യത്തിനും അഭിഷേകം അത്യുത്തമം.`);
+                pujaParts.push(`ശിവവാസം ഗൗരീസന്നിധിയിൽ, അഭിഷേകം നല്ലത്.`);
             } else if (shivaRem === 3) {
-                pujaParts.push(`ഇന്ന് ശിവവാസം വൃഷഭവാഹനത്തിൽ ആയതിനാൽ അഭീഷ്ടസിദ്ധിക്കും കാര്യവിജയത്തിനും അഭിഷേകം അത്യുത്തമം.`);
+                pujaParts.push(`ശിവവാസം വൃഷഭവാഹനത്തിൽ, അഭിഷേകം നല്ലത്.`);
             }
 
             const isAgniEarth = (((activeTithiIdx + 1) + weekdayNum + 1) % 4) === 0;
             if (isAgniEarth) {
-                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ ആയതിനാൽ ഹോമങ്ങൾക്ക് ഉത്തമം.`);
+                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ, ഹോമം നല്ലത്.`);
             }
         }
 
@@ -1715,24 +1715,24 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             activeNakIdx === 1 || activeNakIdx === 2 || activeNakIdx === 10 || activeNakIdx === 11
         );
         if (isBhagavathiSpecial && dayIndex !== 2 && dayIndex !== 5) {
-            pujaParts.push(`ഇന്ന് ഭഗവതി പൂജയ്ക്കും ലളിതാ സഹസ്രനാമ ജപത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ഭഗവതി പൂജ, ലളിതാ സഹസ്രനാമം വിശേഷം.`);
         }
 
         if (activeTithiIdx === 3 || activeTithiIdx === 18) {
-            pujaParts.push(`ഇന്ന് ഗണപതി പൂജയ്ക്ക് വിശേഷം.`);
+            pujaParts.push(`ഗണപതി പൂജ വിശേഷം.`);
         }
 
         if (activeTithiIdx === 5 || activeTithiIdx === 20 || activeNakIdx === 7) {
-            pujaParts.push(`ഇന്ന് സുബ്രഹ്മണ്യ പൂജയ്ക്കും വഴിപാടുകൾക്കും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`സുബ്രഹ്മണ്യ പൂജ, വഴിപാടുകൾ വിശേഷം.`);
         }
 
         const hasShaniMentionAlready = dayIndex === 6;
         if (!hasShaniMentionAlready && (activeNakIdx === 11 || activeNakIdx === 16)) {
-            pujaParts.push(`ഇന്ന് ശാസ്താ പൂജയ്ക്കും ശനിദോഷ പരിഹാരത്തിനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ശാസ്താ പൂജ, ശനിദോഷ പരിഹാരത്തിന് നല്ലത്.`);
         }
 
         if (activeNakIdx === 8) {
-            pujaParts.push(`ഇന്ന് ആയില്യം നാഗപൂജയ്ക്കും നൂറും പാലും സമർപ്പിക്കാനും അതിവിശേഷമാണ്.`);
+            pujaParts.push(`ആയില്യം നാഗപൂജ, സർപ്പദോഷ പരിഹാരത്തിന് നല്ലത്.`);
         }
 
         if (pujaParts.length > 0) {
