@@ -1691,7 +1691,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             if ((activeTithiIdx === 12 || activeTithiIdx === 27) && ssMins > 0) {
                 const pradoshaStartRaw = minsToTime(ssMins - 72);
                 const pradoshaEndRaw = minsToTime(ssMins + 72);
-                pujaParts.push(`പ്രദോഷ പൂജ, വൈകുന്നേരം, ${formatTimeSpoken(pradoshaStartRaw, "മുതൽ")}, ${formatTimeSpoken(pradoshaEndRaw, "വരെ")}.`);
+                pujaParts.push(`പ്രദോഷ പൂജ, ${formatTimeSpoken(pradoshaStartRaw, "മുതൽ")}, ${formatTimeSpoken(pradoshaEndRaw, "വരെ")}.`);
             }
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
