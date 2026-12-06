@@ -1501,11 +1501,12 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 if (karanaName1 !== karanaName2) {
                     const k1StartFmt = formatDateAndTimeIst(k1StartMs, "മുതൽ");
                     const k1EndFmt = formatDateAndTimeIst(k1EndMs, "വരെ");
+                    const k2StartFmt = formatDateAndTimeIst(k2StartMs, "മുതൽ");
                     const k2EndFmt = formatDateAndTimeIst(k2EndMs, "വരെ");
                     const k1Part = `${karanaName1}, ${k1StartFmt.dateText}, ${k1StartFmt.timeText}, ${k1EndFmt.timeText}`;
                     const k2Part = k1EndFmt.dateText === k2EndFmt.dateText
-                        ? `${karanaName2}, ${k1EndFmt.timeText}, ${k2EndFmt.timeText}`
-                        : `${karanaName2}, ${k1EndFmt.timeText}, ${k2EndFmt.dateText}, ${k2EndFmt.timeText}`;
+                        ? `${karanaName2}, ${k2StartFmt.timeText}, ${k2EndFmt.timeText}`
+                        : `${karanaName2}, ${k2StartFmt.dateText}, ${k2StartFmt.timeText}, ${k2EndFmt.timeText}`;
                     const combinedBrief = combinedKaranaBriefMap[`${karanaName1}|${karanaName2}`] || `${singleKaranaBriefMap[karanaName1] || ""} ${singleKaranaBriefMap[karanaName2] || ""}`.trim();
                     karanaDetailText = `ഇന്നത്തെ കരണം ${k1Part}. ശേഷം ${k2Part}. ${combinedBrief}`;
                 } else {
