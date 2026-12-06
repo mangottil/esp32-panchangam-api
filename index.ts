@@ -1222,7 +1222,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const solarDate = Math.floor(degInSign) + 1;
             let kollaVarsham = year - 825;
             if (month > 8 || (month === 8 && day >= 17)) kollaVarsham = year - 824;
-            malMonthText = `കൊല്ലവർഷം ${kollaVarsham}, ${malMonth} മാസം, ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth} ${formatMalayalamOrdinalDate(solarDate)}.`;
+            malMonthText = `ഇന്ന് കൊല്ലവർഷം ${kollaVarsham}, ${malMonth} മാസം ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth} ${formatMalayalamOrdinalDate(solarDate)}.`;
             const nakIdxSolar = Math.floor(sLon / (360 / 27)) % 27;
             njattuvelaText = `ഞാറ്റുവേല ${njattuvelaList[nakIdxSolar] || "തിരുവാതിര"}.`;
             rithuText = `ഇപ്പോൾ ഋതു ${rithuMap[signIdx1to12] || "ഹേമന്തം"}.`;
@@ -1236,7 +1236,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 kollaVarsham = year - 824;
             }
 
-            malMonthText = `കൊല്ലവർഷം ${kollaVarsham}, ${malMonth} മാസം, ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth} ${formatMalayalamOrdinalDate(solarDate)}.`;
+            malMonthText = `ഇന്ന് കൊല്ലവർഷം ${kollaVarsham}, ${malMonth} മാസം ${formatMalayalamOrdinalDate(solarDate)}. തമിഴ് മാസം, ${tamMonth} ${formatMalayalamOrdinalDate(solarDate)}.`;
 
             const totalSunDegrees = ((sunSignId - 1) * 30) + sunDegree;
             const nakshatraIndex = Math.floor(totalSunDegrees / 13.3333) % 27;
