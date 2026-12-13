@@ -399,7 +399,8 @@ function formatSubsequentSequenceIst(
     refMonth?: number,
     refDay?: number
 ): string {
-    const nextStartUtcMs = (Math.floor(prevEndUtcMs / 60000) + 1) * 60000;
+    // ജ്യോതിഷദീപ്തി രീതി: മുൻപത്തേത് അവസാനിക്കുന്ന അതേ മിനിറ്റിൽ തന്നെ അടുത്തതിന്റെ ആരംഭം
+    const nextStartUtcMs = Math.floor(prevEndUtcMs / 60000) * 60000;
     const safeEndUtcMs = Math.max(nextStartUtcMs + 60000, nextEndUtcMs);
     const sFmt = formatDateAndTimeIst(nextStartUtcMs, "മുതൽ", refYear, refMonth, refDay);
     const eFmt = formatDateAndTimeIst(safeEndUtcMs, "വരെ", refYear, refMonth, refDay);
@@ -1626,7 +1627,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 return movableKaranaListMal[(kIdx - 1) % 7];
             };
 
-            // കൃത്യമായ 6° ക്രോസിംഗ് വഴി കരണം കണക്കാക്കുന്നു
+            // കൃത്യമായ 6° ക്രോസിംഗ് വഴി കരണം കണക്കാക്കുന്നു (ജ്യോതിഷദീപ്തി രീതി: അവസാനിക്കുന്ന അതേ മിനിറ്റിൽ അടുത്തതിന്റെ ആരംഭം)
             const karanaIdx1 = Math.floor(sunriseTithiDiff / 6.0) % 60;
             const karanaName1 = getKaranaLabel(karanaIdx1);
             if (hasValidTithiSeries) {
@@ -1636,7 +1637,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
 
                 const karanaIdx2 = (karanaIdx1 + 1) % 60;
                 const karanaName2 = getKaranaLabel(karanaIdx2);
-                const k2StartMs = (Math.floor(k1EndMs / 60000) + 1) * 60000;
+                const k2StartMs = Math.floor(k1EndMs / 60000) * 60000;
                 const rawK2EndMs = findCrossingMs(nasaData.tithiDiffSeries, k1EndMs + 10 * 60 * 1000, ((karanaIdx2 + 1) * 6.0) % 360, 'forward', 72) ?? (k1EndMs + 12 * 3600 * 1000);
                 const k2EndMs = Math.max(k2StartMs + 60000, rawK2EndMs);
 
