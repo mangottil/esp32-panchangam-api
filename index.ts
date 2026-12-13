@@ -40,7 +40,7 @@ const tithiListMal = [
     "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "പൗർണ്ണമി",
-    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർദ്ദശി", "പഞ്ചമി",
+    "പ്രഥമ", "ദ്വിതീയ", "തൃതീയ", "ചതുർത്ഥി", "പഞ്ചമി",
     "ഷഷ്ഠി", "സപ്തമി", "അഷ്ടമി", "നവമി", "ദശമി",
     "ഏകാദശി", "ദ്വാദശി", "ത്രയോദശി", "ചതുർദ്ദശി", "അമാവാസി"
 ];
@@ -440,6 +440,15 @@ function minsToTime(m: number): string {
     return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 }
 
+// ജ്യോതിഷദീപ്തി രീതിയിൽ സെക്കൻഡ് തലത്തിൽ കണക്കാക്കി മിനിറ്റ് കൃത്യമായി നൽകാൻ
+function secsToTimeFloor(s: number): string {
+    const normalized = ((Math.floor(s) % 86400) + 86400) % 86400;
+    const totalMins = Math.floor(normalized / 60);
+    const h = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    return `${String(h).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
+
 // ESP32 മെമ്മറി സുരക്ഷയ്ക്കായി ഒരൊറ്റ ചങ്കും 72 UTF-8 ബൈറ്റ്സിൽ കൂടാതെ സമയഘടകങ്ങളായ "X മണി Y മിനിറ്റ് മുതൽ/വരെ" മുറിയാതെ സംരക്ഷിക്കുന്ന പാക്കറ്റ് ഫിൽട്ടർ
 function enforceEsp32ChunkLimit(text: string, maxBytes: number = 72): string {
     const safeBufferLimit = Math.max(48, maxBytes - 4);
@@ -584,17 +593,23 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     return { chandrabalamText, tarabalamText };
 }
 
-function computeTirurSunriseSunset(year: number, month: number, day: number, lat: number, lng: number): { sunrise: string; sunset: string } {
+function computeTirurSunriseSunset(
+    year: number,
+    month: number,
+    day: number,
+    lat: number,
+    lng: number
+): { sunrise: string; sunset: string; sunriseSecs: number; sunsetSecs: number } {
     const utcMidnightToday = Date.UTC(year, month - 1, day, 0, 0, 0);
     const utcJan1 = Date.UTC(year, 0, 1, 0, 0, 0);
     const dayOfYear = Math.floor((utcMidnightToday - utcJan1) / 86400000) + 1;
 
     const deg2rad = Math.PI / 180.0;
     const rad2deg = 180.0 / Math.PI;
-    // പരമ്പരാഗത തിരുക്കണിത രീതി (സൂര്യബിംബത്തിന്റെ കൃത്യമായ മധ്യഭാഗം ചക്രവാളത്തിൽ എത്തുന്ന സമയം)
+    // പരമ്പരാഗത കേരളീയ തിരുക്കണിത രീതി (സൂര്യബിംബത്തിന്റെ കൃത്യമായ മധ്യഭാഗം ചക്രവാളത്തിൽ എത്തുന്ന സമയം)
     const zenith = 90.0;
 
-    const calcEventIstMins = (isSunrise: boolean): number => {
+    const calcEventIstSecs = (isSunrise: boolean): number => {
         const lngHour = lng / 15.0;
         const t = dayOfYear + ((isSunrise ? 6.0 : 18.0) - lngHour) / 24.0;
         const M = (0.9856 * t) - 3.289;
@@ -620,12 +635,17 @@ function computeTirurSunriseSunset(year: number, month: number, day: number, lat
         const localMeanTime = H + RA - (0.06571 * t) - 6.622;
         const utcHours = ((localMeanTime - lngHour) % 24 + 24) % 24;
         const istHours = (utcHours + 5.5) % 24;
-        return Math.round(istHours * 60);
+        return Math.round(istHours * 3600);
     };
 
+    const sunriseSecs = calcEventIstSecs(true);
+    const sunsetSecs = calcEventIstSecs(false);
+
     return {
-        sunrise: minsToTime(calcEventIstMins(true)),
-        sunset: minsToTime(calcEventIstMins(false))
+        sunrise: secsToTimeFloor(sunriseSecs),
+        sunset: secsToTimeFloor(sunsetSecs),
+        sunriseSecs,
+        sunsetSecs
     };
 }
 
@@ -878,7 +898,7 @@ function resolveTirurSunriseSunset(
     geoSunrise: string,
     geoSunset: string
 ): { sunrise: string; sunset: string } {
-    // പരമ്പരാഗത തിരുക്കണിത (Zenith 90.0° Center of Sun) ഉദയാസ്തമയത്തിന് മുൻഗണന നൽകുന്നു
+    // പരമ്പരാഗത കേരളീയ തിരുക്കണിത (Zenith 90.0° Center of Sun) ഉദയാസ്തമയത്തിന് മുൻഗണന നൽകുന്നു
     const resolvedSunrise = geoSunrise || apiSunrise || nasaSunrise || "";
     const resolvedSunset = geoSunset || apiSunset || nasaSunset || "";
     return { sunrise: resolvedSunrise, sunset: resolvedSunset };
@@ -1110,7 +1130,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let nasaSunriseHHMM = "";
         let nasaSunsetHHMM = "";
         let exactSunriseUtcMs: number | null = null;
-        let exactSunsetUtcMs: number | null = null;
 
         if (nasaData && nasaData.sunRiseSetEvents.length > 0) {
             const todaySunEvents = nasaData.sunRiseSetEvents.filter(
@@ -1124,7 +1143,6 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 nasaSunriseHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
             if (sEv) {
-                exactSunsetUtcMs = sEv.utcMs;
                 const dIst = new Date(Math.round(sEv.utcMs / 60000) * 60000 + istOffsetMs);
                 nasaSunsetHHMM = `${String(dIst.getUTCHours()).padStart(2, '0')}:${String(dIst.getUTCMinutes()).padStart(2, '0')}`;
             }
@@ -1149,23 +1167,13 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         const srMins = timeToMins(sunriseRaw);
         const ssMins = timeToMins(sunsetRaw);
 
-        const actualSunriseUtcMs = sunriseRaw && sunriseRaw.includes(':')
-            ? (() => {
-                const parsedSr = parseLooseTimeParts(sunriseRaw);
-                return parsedSr && !isNaN(parsedSr.h) && !isNaN(parsedSr.m)
-                    ? Date.UTC(year, month - 1, day, parsedSr.h, parsedSr.m, 0) - istOffsetMs
-                    : (exactSunriseUtcMs ?? nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
-            })()
-            : (exactSunriseUtcMs ?? nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
+        // സെക്കൻഡ് കൃത്യതയോടെയുള്ള ഉദയാസ്തമയ സമയം (കേരളീയ തിരുക്കണിത രീതി)
+        const srSecs = geoSunTimes.sunriseSecs > 0 ? geoSunTimes.sunriseSecs : (srMins * 60);
+        const ssSecs = geoSunTimes.sunsetSecs > srSecs ? geoSunTimes.sunsetSecs : (ssMins * 60);
 
-        const actualSunsetUtcMs = sunsetRaw && sunsetRaw.includes(':')
-            ? (() => {
-                const parsedSs = parseLooseTimeParts(sunsetRaw);
-                return parsedSs && !isNaN(parsedSs.h) && !isNaN(parsedSs.m)
-                    ? Date.UTC(year, month - 1, day, parsedSs.h, parsedSs.m, 0) - istOffsetMs
-                    : (exactSunsetUtcMs ?? (actualSunriseUtcMs + 11.5 * 3600 * 1000));
-            })()
-            : (exactSunsetUtcMs ?? (actualSunriseUtcMs + 11.5 * 3600 * 1000));
+        const actualSunriseUtcMs = srSecs > 0
+            ? (dayStartUtcMs + srSecs * 1000)
+            : (exactSunriseUtcMs ?? nasaData?.defaultSunriseUtcMs ?? (dayStartUtcMs + 6.5 * 3600 * 1000));
 
         let moonriseText = "";
         let moonsetText = "";
@@ -1197,44 +1205,44 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let durmuhurthamStartRaw = "", durmuhurthamEndRaw = "";
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
-        if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
-            const dayLengthMins = ssMins - srMins;
-            const partLength = dayLengthMins / 8;
+        if (srSecs > 0 && ssSecs > srSecs && weekdayNum >= 1 && weekdayNum <= 7) {
+            const dayLengthSecs = ssSecs - srSecs;
+            const partLengthSecs = dayLengthSecs / 8;
 
             const rahuParts = [8, 2, 7, 5, 6, 4, 3];
             const yamaParts = [5, 4, 3, 2, 1, 7, 6];
             const gulikaParts = [7, 6, 5, 4, 3, 2, 1];
 
-            const rahuStartMin = srMins + ((rahuParts[dayIndex] - 1) * partLength);
-            rahuStartRaw = minsToTime(rahuStartMin);
-            rahuEndRaw = minsToTime(rahuStartMin + partLength);
+            const rahuStartSec = srSecs + ((rahuParts[dayIndex] - 1) * partLengthSecs);
+            rahuStartRaw = secsToTimeFloor(rahuStartSec);
+            rahuEndRaw = secsToTimeFloor(rahuStartSec + partLengthSecs);
 
-            const yamaStartMin = srMins + ((yamaParts[dayIndex] - 1) * partLength) - 0.15;
-            yamaStartRaw = minsToTime(yamaStartMin);
-            yamaEndRaw = minsToTime(srMins + ((yamaParts[dayIndex] - 1) * partLength) + partLength);
+            const yamaStartSec = srSecs + ((yamaParts[dayIndex] - 1) * partLengthSecs);
+            yamaStartRaw = secsToTimeFloor(yamaStartSec);
+            yamaEndRaw = secsToTimeFloor(yamaStartSec + partLengthSecs);
 
-            const gulikaStartMin = srMins + ((gulikaParts[dayIndex] - 1) * partLength);
-            gulikaStartRaw = minsToTime(gulikaStartMin);
-            gulikaEndRaw = minsToTime(gulikaStartMin + partLength);
+            const gulikaStartSec = srSecs + ((gulikaParts[dayIndex] - 1) * partLengthSecs);
+            gulikaStartRaw = secsToTimeFloor(gulikaStartSec);
+            gulikaEndRaw = secsToTimeFloor(gulikaStartSec + partLengthSecs);
 
-            const muhurtaLength = dayLengthMins / 15;
-            const midday = srMins + (dayLengthMins / 2);
-            abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
-            abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
+            // കേരളീയ പരമ്പരാഗത നാഴിക രീതി: മദ്ധ്യാഹ്നത്തിന് കൃത്യം ±1 നാഴിക (±24 മിനിറ്റ് = ±1440 സെക്കൻഡ്)
+            const middaySecs = srSecs + (dayLengthSecs / 2);
+            abhijitStartRaw = secsToTimeFloor(middaySecs - (24 * 60));
+            abhijitEndRaw = secsToTimeFloor(middaySecs + (24 * 60));
 
-            // ഞായറാഴ്ച ദുർമുഹൂർത്തം 14-ാം മുഹൂർത്ത സ്ലോട്ടിൽ കൃത്യമാക്കുന്നു
+            // ദുർമുഹൂർത്തം (പകലിന്റെ 15 ഭാഗങ്ങളിൽ അന്നത്തെ സ്ലോട്ട്)
+            const muhurtaLengthSecs = dayLengthSecs / 15;
             const durmuhurthamSlots: { [key: number]: number } = {
                 0: 14, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
             const slot = durmuhurthamSlots[dayIndex] || 1;
-            const durStartMin = srMins + ((slot - 1) * muhurtaLength);
-            durmuhurthamStartRaw = minsToTime(durStartMin);
-            durmuhurthamEndRaw = minsToTime(durStartMin + muhurtaLength);
+            const durStartSec = srSecs + ((slot - 1) * muhurtaLengthSecs);
+            durmuhurthamStartRaw = secsToTimeFloor(durStartSec);
+            durmuhurthamEndRaw = secsToTimeFloor(durStartSec + muhurtaLengthSecs);
 
-            const brahmaStartMin = srMins - 96;
-            const brahmaEndMin = srMins - 48;
-            brahmaStartRaw = minsToTime(brahmaStartMin);
-            brahmaEndRaw = minsToTime(brahmaEndMin);
+            // ബ്രാഹ്മ മുഹൂർത്തം: ഉദയത്തിന് കൃത്യം 4 നാഴിക (96 മിനിറ്റ്) മുതൽ 2 നാഴിക (48 മിനിറ്റ്) മുൻപ് വരെ
+            brahmaStartRaw = secsToTimeFloor(srSecs - (96 * 60));
+            brahmaEndRaw = secsToTimeFloor(srSecs - (48 * 60));
         }
 
         const sunSignId = freeAstro.sunSignId;
@@ -1286,10 +1294,10 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         }
 
         let dinamanamText = "";
-        if (srMins > 0 && ssMins > srMins) {
-            const dayLengthMins = ssMins - srMins;
-            const dHours = Math.floor(dayLengthMins / 60);
-            const dMins = dayLengthMins % 60;
+        if (srSecs > 0 && ssSecs > srSecs) {
+            const dTotalMins = Math.floor((ssSecs - srSecs) / 60);
+            const dHours = Math.floor(dTotalMins / 60);
+            const dMins = dTotalMins % 60;
             dinamanamText = `ദിനമാനം ${dHours} മണിക്കൂർ ${dMins} മിനിറ്റ്.`;
         }
 
