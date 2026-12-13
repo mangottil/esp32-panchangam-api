@@ -211,7 +211,7 @@ const weekdayPujaMap: { [key: number]: string } = {
     3: "മഹാവിഷ്ണു, ശ്രീകൃഷ്ണൻ, ഗണപതി പ്രാധാന്യം. മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം വിശേഷം.",
     4: "മഹാവിഷ്ണു, ഗുരു, ശിവൻ പ്രാധാന്യം. മഹാവിഷ്ണു പൂജ, സഹസ്രനാമ ജപം, ഗുരുപ്രാർത്ഥന വിശേഷം.",
     5: "ഭഗവതി, മഹാലക്ഷ്മി, വിഷ്ണു പ്രാധാന്യം. ഭഗവതി പൂജ, ലളിതാസഹസ്രനാമം, വിളക്കുവയ്പ്പ് വിശേഷം.",
-    6: "ശാസ്താവ്, ഹനുമാൻ, ശനി പ്രാധാന്യം. നെയ്‌വിളക്ക്, ശനിദോഷ പരിഹാരത്തിന് നല്ലത്."
+    6: "ശാസ്താവ്, ഹനുമാൻ, ശനി പ്രാധാന്യം. നെയ്‌വിളക്ക്, നീരാജനം, ശനിദോഷ പരിഹാരത്തിന് നല്ലത്."
 };
 
 const varjyamStartGhati = [
@@ -572,7 +572,7 @@ function buildChandraTaraFromNak(nakIdx: number, moonRashiIdx: number): { chandr
     const ashtamaStars = (rashiNakshatrasMap[r8Idx] || []).join(", ");
 
     const chandrabalamText = [
-        `ചന്ദ്രബലം. 4-ാം കൂറായ ${r4Name} രാശിയിലെ ${r4Stars}, 12-ാം കൂറായ ${r12Name} രാശിയിലെ ${r12Stars}, എന്നിവ യാത്രകളിലും, സാമ്പത്തിക കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.`,
+        `ചന്ദ്രബലം. 4-ാം കൂറായ ${r4Name} രാശിയിലെ ${r4Stars}, 12-ാം കൂറായ ${r12Name} രാശിയിലെ ${r12Stars}, എന്നിവർ യാത്രകളിലും, സാമ്പത്തിക കാര്യങ്ങളിലും, ജാഗ്രത പാലിക്കുക.`,
         `8-ാം കൂറായ ${r8Name} രാശിയിലെ ${r8Stars}, തിടുക്കപ്പെട്ട തീരുമാനങ്ങൾ ഒഴിവാക്കുക. ${ashtamaStars} നക്ഷത്രക്കാർക്ക് ചന്ദ്രാഷ്ടമം. മറ്റുള്ളവർക്ക് അനുകൂലം.`
     ].join(" ");
 
@@ -1850,7 +1850,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             }
 
             const shivaRem = (((activeTithiIdx + 1) * 2) + 5) % 7;
-            const shivaActionSuffix = isSpecialDharaDay ? "ഇന്ന് അഭിഷേകത്തിനും ധാരയ്ക്കും നല്ലത്." : "ഇന്ന് അഭിഷേകത്തിന് നല്ലത്.";
+            const shivaActionSuffix = isSpecialDharaDay ? "അഭിഷേകത്തിനും ധാരയ്ക്കും ഉത്തമം." : "അഭിഷേകത്തിന് ഉത്തമം.";
             if (shivaRem === 1) {
                 pujaParts.push(`ഇന്ന് ശിവവാസം കൈലാസത്തിൽ, ${shivaActionSuffix}`);
             } else if (shivaRem === 2) {
@@ -1864,7 +1864,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             const agniRem = (((activeTithiIdx + 1) + weekdayNum + 1) % 4);
             const isAgniEarth = agniRem === 0 || agniRem === 3;
             if (isAgniEarth) {
-                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ, ഹോമം നല്ലത്.`);
+                pujaParts.push(`അഗ്നിവാസം പൃഥ്വിയിൽ, ഇന്ന് ഹോമത്തിന് ഉത്തമം.`);
             }
         } else if (isThiruvathiraDay) {
             pujaParts.push(`ഇന്ന് ധാരയ്ക്ക് നല്ലത്.`);
