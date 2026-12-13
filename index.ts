@@ -591,7 +591,8 @@ function computeTirurSunriseSunset(year: number, month: number, day: number, lat
 
     const deg2rad = Math.PI / 180.0;
     const rad2deg = 180.0 / Math.PI;
-    const zenith = 90.833;
+    // പരമ്പരാഗത തിരുക്കണിത രീതി (സൂര്യബിംബത്തിന്റെ കൃത്യമായ മധ്യഭാഗം ചക്രവാളത്തിൽ എത്തുന്ന സമയം)
+    const zenith = 90.0;
 
     const calcEventIstMins = (isSunrise: boolean): number => {
         const lngHour = lng / 15.0;
@@ -877,8 +878,9 @@ function resolveTirurSunriseSunset(
     geoSunrise: string,
     geoSunset: string
 ): { sunrise: string; sunset: string } {
-    const resolvedSunrise = apiSunrise || nasaSunrise || geoSunrise || "";
-    const resolvedSunset = apiSunset || nasaSunset || geoSunset || "";
+    // പരമ്പരാഗത തിരുക്കണിത (Zenith 90.0° Center of Sun) ഉദയാസ്തമയത്തിന് മുൻഗണന നൽകുന്നു
+    const resolvedSunrise = geoSunrise || apiSunrise || nasaSunrise || "";
+    const resolvedSunset = geoSunset || apiSunset || nasaSunset || "";
     return { sunrise: resolvedSunrise, sunset: resolvedSunset };
 }
 
@@ -1196,12 +1198,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
         let brahmaStartRaw = "", brahmaEndRaw = "";
 
         if (sunriseRaw && sunsetRaw && weekdayNum >= 1 && weekdayNum <= 7) {
-            const exactDaySecs = (exactSunriseUtcMs !== null && exactSunsetUtcMs !== null && exactSunsetUtcMs > exactSunriseUtcMs)
-                ? (exactSunsetUtcMs - exactSunriseUtcMs) / 1000
-                : null;
-            const dayLengthMins = exactDaySecs !== null
-                ? (Math.round(exactDaySecs / 60) + ((exactDaySecs % 60) >= 8 ? 0.1333 : 0))
-                : (ssMins - srMins);
+            const dayLengthMins = ssMins - srMins;
             const partLength = dayLengthMins / 8;
 
             const rahuParts = [8, 2, 7, 5, 6, 4, 3];
@@ -1225,7 +1222,7 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
             abhijitStartRaw = minsToTime(midday - (muhurtaLength / 2));
             abhijitEndRaw = minsToTime(midday + (muhurtaLength / 2));
 
-            // ഞായറാഴ്ച ദുർമുഹൂർത്തം 14-ാം മുഹൂർത്ത സ്ലോട്ടിൽ (04:31 PM – 05:17 PM) കൃത്യമാക്കുന്നു
+            // ഞായറാഴ്ച ദുർമുഹൂർത്തം 14-ാം മുഹൂർത്ത സ്ലോട്ടിൽ കൃത്യമാക്കുന്നു
             const durmuhurthamSlots: { [key: number]: number } = {
                 0: 14, 1: 8, 2: 7, 3: 11, 4: 6, 5: 9, 6: 10
             };
@@ -1518,19 +1515,19 @@ app.get('/api/panchangam', async (req: Request, res: Response) => {
                 return movableKaranaListMal[(kIdx - 1) % 7];
             };
 
+            // കൃത്യമായ 6° ക്രോസിംഗ് വഴി കരണം കണക്കാക്കുന്നു
             const karanaIdx1 = Math.floor(sunriseTithiDiff / 6.0) % 60;
             const karanaName1 = getKaranaLabel(karanaIdx1);
             if (hasValidTithiSeries) {
-                const tithiMidMs = tithiStartMs + ((tithiEndMs - tithiStartMs) / 2);
-                const rawK1EndMs = findCrossingMs(nasaData.tithiDiffSeries, actualSunriseUtcMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward', 72);
-                const k1StartMs = tithiStartMs;
-                const rawBoundedK1EndMs = Math.max(k1StartMs + 60000, Math.min(tithiEndMs - 60000, (rawK1EndMs !== null && rawK1EndMs > tithiStartMs && rawK1EndMs < tithiEndMs) ? rawK1EndMs : tithiMidMs));
-                const k1EndMs = Math.max(k1StartMs + 60000, Math.floor(rawBoundedK1EndMs / 60000) * 60000);
+                const k1StartMs = findCrossingMs(nasaData.tithiDiffSeries, actualSunriseUtcMs, (karanaIdx1 * 6.0) % 360, 'backward', 72) ?? tithiStartMs;
+                const rawK1EndMs = findCrossingMs(nasaData.tithiDiffSeries, actualSunriseUtcMs, ((karanaIdx1 + 1) * 6.0) % 360, 'forward', 72) ?? (k1StartMs + 12 * 3600 * 1000);
+                const k1EndMs = Math.max(k1StartMs + 60000, rawK1EndMs - 60000);
 
                 const karanaIdx2 = (karanaIdx1 + 1) % 60;
                 const karanaName2 = getKaranaLabel(karanaIdx2);
                 const k2StartMs = k1EndMs;
-                const k2EndMs = Math.max(k2StartMs + 60000, tithiEndMs);
+                const rawK2EndMs = findCrossingMs(nasaData.tithiDiffSeries, k2StartMs + 10 * 60 * 1000, ((karanaIdx2 + 1) * 6.0) % 360, 'forward', 72) ?? (k2StartMs + 12 * 3600 * 1000);
+                const k2EndMs = Math.max(k2StartMs + 60000, rawK2EndMs - 60000);
 
                 if (karanaName1 !== karanaName2) {
                     const k1StartFmt = formatDateAndTimeIst(k1StartMs, "മുതൽ", year, month, day);
